@@ -132,6 +132,27 @@ fun SettingDisplayTransparencyPage(vm: SettingVM = koinViewModel()) {
                             }
                         }
                     )
+                    item(
+                        headlineContent = { Text("侧边栏背景图透明度") },
+                        supportingContent = {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Slider(
+                                    value = displaySetting.drawerBackgroundAlpha,
+                                    onValueChange = {
+                                        updateDisplaySetting(displaySetting.copy(drawerBackgroundAlpha = it))
+                                    },
+                                    valueRange = 0f..1f,
+                                    steps = 19,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(text = "${(displaySetting.drawerBackgroundAlpha * 100).toInt()}%")
+                            }
+                        }
+                    )
                 }
             }
         }

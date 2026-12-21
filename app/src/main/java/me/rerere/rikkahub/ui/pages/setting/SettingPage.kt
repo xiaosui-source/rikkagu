@@ -59,6 +59,7 @@ import me.rerere.hugeicons.stroke.Package
 import me.rerere.hugeicons.stroke.ServerStack01
 import me.rerere.hugeicons.stroke.Settings03
 import me.rerere.hugeicons.stroke.Share04
+import me.rerere.hugeicons.stroke.PaintBoard
 import me.rerere.hugeicons.stroke.Sun01
 import me.rerere.hugeicons.stroke.WavingHand01
 import me.rerere.hugeicons.stroke.Shield02
@@ -157,6 +158,12 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         },
                         headlineContent = { Text(stringResource(R.string.setting_page_color_mode)) },
                         supportingContent = { Text(selectedColorModeText) },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingDisplay) },
+                        leadingContent = { Icon(HugeIcons.PaintBoard, null) },
+                        headlineContent = { Text("显示") },
+                        supportingContent = { Text("主题、颜色、气泡、字体，只在这里改") },
                     )
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferences) },

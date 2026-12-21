@@ -750,7 +750,7 @@ private fun BubbleSurface(
                         .background(color.copy(alpha = bubbleAlpha))
                 )
             }
-            Column(modifier = Modifier.padding(8.dp)) { content() }
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) { content() }
         }
     } else {
         Surface(
@@ -759,7 +759,7 @@ private fun BubbleSurface(
             color = color.copy(alpha = bubbleAlpha),
             onClick = onClick ?: {},
         ) {
-            Column(modifier = Modifier.padding(8.dp)) { content() }
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) { content() }
         }
     }
 }

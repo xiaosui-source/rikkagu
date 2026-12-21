@@ -60,25 +60,25 @@ fun SettingPreferencesPage() {
                     modifier = Modifier.padding(horizontal = 8.dp),
                 ) {
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesTheme) },
+                        onClick = { navController.navigate(Screen.SettingDisplayTheme) },
                         leadingContent = { Icon(HugeIcons.Sun01, null) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_theme)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_theme_desc)) },
                     )
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
+                        onClick = { navController.navigate(Screen.SettingDisplayNotification) },
                         leadingContent = { Icon(HugeIcons.Notification01, null) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_notification)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_notification_desc)) },
                     )
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesGeneral) },
+                        onClick = { navController.navigate(Screen.SettingDisplay) },
                         leadingContent = { Icon(HugeIcons.Settings03, null) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_general)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_general_desc)) },
                     )
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferencesUI) },
+                        onClick = { navController.navigate(Screen.SettingDisplay) },
                         leadingContent = { Icon(HugeIcons.PaintBoard, null) },
                         headlineContent = { Text(stringResource(R.string.setting_page_preferences_ui)) },
                         supportingContent = { Text(stringResource(R.string.setting_page_preferences_ui_desc)) },

@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableStateListOf
@@ -510,6 +513,7 @@ private fun TopBar(
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
+    var showOverflow by remember { mutableStateOf(false) }
     val titleState = useEditState<String> {
         onUpdateTitle(it)
     }
@@ -556,7 +560,7 @@ private fun TopBar(
                             maxLines = 1,
                             color = LocalContentColor.current.copy(0.65f),
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
+                                fontSize = 11.sp,
                             )
                         )
                     }
@@ -572,20 +576,39 @@ private fun TopBar(
                 Icon(HugeIcons.Voice, "Voice Call")
             }
 
-            IconButton(
-                onClick = {
-                    onTokenStats()
+            Box {
+                IconButton(
+                    onClick = {
+                        if (previewMode) {
+                            onClickMenu()
+                        } else {
+                            showOverflow = true
+                        }
+                    }
+                ) {
+                    Icon(if (previewMode) HugeIcons.Cancel01 else HugeIcons.LeftToRightListBullet, "Chat Options")
                 }
-            ) {
-                Icon(HugeIcons.ChartColumn, "Token Stats")
-            }
-
-            IconButton(
-                onClick = {
-                    onClickMenu()
+                DropdownMenu(
+                    expanded = showOverflow,
+                    onDismissRequest = { showOverflow = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("消息预览") },
+                        leadingIcon = { Icon(HugeIcons.LeftToRightListBullet, null) },
+                        onClick = {
+                            showOverflow = false
+                            onClickMenu()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Token 统计") },
+                        leadingIcon = { Icon(HugeIcons.ChartColumn, null) },
+                        onClick = {
+                            showOverflow = false
+                            onTokenStats()
+                        },
+                    )
                 }
-            ) {
-                Icon(if (previewMode) HugeIcons.Cancel01 else HugeIcons.LeftToRightListBullet, "Chat Options")
             }
 
             IconButton(

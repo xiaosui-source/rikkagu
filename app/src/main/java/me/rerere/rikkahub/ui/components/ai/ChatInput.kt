@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.content.MediaType
@@ -537,6 +538,11 @@ fun ChatInput(
                             contentScale = ContentScale.Crop,
                             alpha = 1f,
                         )
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.45f))
+                        )
                     }
                     Column(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -672,7 +678,7 @@ fun ChatInput(
                                 Box(
                                     contentAlignment = Alignment.Center,
                                     modifier = Modifier
-                                        .size(30.dp)
+                                        .size(40.dp)
                                         .clip(CircleShape)
                                         .combinedClickable(
                                             enabled = loading || !state.isEmpty(),
@@ -706,14 +712,14 @@ fun ChatInput(
                                             imageVector = HugeIcons.Cancel01,
                                             contentDescription = stringResource(R.string.stop),
                                             tint = contentColor,
-                                            modifier = Modifier.size(18.dp)
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     } else {
                                         Icon(
                                             imageVector = HugeIcons.ArrowUp02,
                                             contentDescription = stringResource(R.string.send),
                                             tint = contentColor,
-                                            modifier = Modifier.size(18.dp)
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }

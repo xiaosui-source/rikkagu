@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -193,7 +192,7 @@ fun ChatDrawerContent(
                             contentDescription = null,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .alpha(0.15f),
+                                .alpha(settings.displaySetting.drawerBackgroundAlpha),
                             contentScale = ContentScale.Crop,
                         )
                     }
@@ -343,7 +342,7 @@ fun ChatDrawerContent(
             )
 
             Row(
-                horizontalArrangement = Arrangement.SpaceAround,
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -365,13 +364,25 @@ fun ChatDrawerContent(
                     },
                 )
 
+                DrawerAction(
+                    icon = {
+                        Icon(HugeIcons.InLove, stringResource(R.string.favorite_page_title))
+                    },
+                    label = {
+                        Text(stringResource(R.string.favorite_page_title))
+                    },
+                    onClick = {
+                        navController.navigate(Screen.Favorite)
+                    },
+                )
+
                 Box {
                     DrawerAction(
                         icon = {
-                            Icon(HugeIcons.Sparkles, "Menu")
+                            Icon(HugeIcons.Sparkles, "工具")
                         },
                         label = {
-                            Text(stringResource(R.string.menu))
+                            Text("工具")
                         },
                         onClick = {
                             showMenuPopup = true
@@ -413,34 +424,16 @@ fun ChatDrawerContent(
                                 navController.navigate(Screen.MiniAppManager)
                             }
                         )
+                        DropdownMenuItem(
+                            text = { Text("统计数据") },
+                            leadingIcon = { Icon(HugeIcons.ChartColumn, null) },
+                            onClick = {
+                                showMenuPopup = false
+                                navController.navigate(Screen.Stats)
+                            }
+                        )
                     }
                 }
-
-                DrawerAction(
-                    icon = {
-                        Icon(HugeIcons.InLove, stringResource(R.string.favorite_page_title))
-                    },
-                    label = {
-                        Text(stringResource(R.string.favorite_page_title))
-                    },
-                    onClick = {
-                        navController.navigate(Screen.Favorite)
-                    },
-                )
-
-                DrawerAction(
-                    icon = {
-                        Icon(HugeIcons.ChartColumn, "统计数据")
-                    },
-                    label = {
-                        Text("统计数据")
-                    },
-                    onClick = {
-                        navController.navigate(Screen.Stats)
-                    },
-                )
-
-                Spacer(Modifier.weight(1f))
 
                 DrawerAction(
                     icon = {

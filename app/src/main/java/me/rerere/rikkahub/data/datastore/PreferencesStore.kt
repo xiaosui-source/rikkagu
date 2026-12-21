@@ -724,6 +724,7 @@ data class DisplaySetting(
     val aiAvatarFrameScale: Float = 1f,
     // 侧边栏背景
     val drawerBackgroundPath: String = "",
+    val drawerBackgroundAlpha: Float = 0.15f,
     // 侧边栏元素透明度
     val drawerItemAlpha: Float = 1f,
     // 颜色自定义

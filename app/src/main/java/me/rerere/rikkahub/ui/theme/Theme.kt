@@ -77,6 +77,14 @@ fun RikkahubTheme(
             colorScheme.copy(
                 background = AMOLED_DARK_BACKGROUND,
                 surface = AMOLED_DARK_BACKGROUND,
+                surfaceDim = AMOLED_DARK_BACKGROUND,
+                surfaceBright = Color(0xFF161616),
+                surfaceContainerLowest = AMOLED_DARK_BACKGROUND,
+                surfaceContainerLow = Color(0xFF0C0C0C),
+                surfaceContainer = Color(0xFF121212),
+                surfaceContainerHigh = Color(0xFF1A1A1A),
+                surfaceContainerHighest = Color(0xFF222222),
+                surfaceVariant = Color(0xFF1A1A1A),
             )
         } else {
             colorScheme
@@ -106,7 +114,7 @@ fun RikkahubTheme(
             scheme = scheme.copy(
                 onBackground = textColor,
                 onSurface = textColor,
-                onSurfaceVariant = textColor,
+                onSurfaceVariant = textColor.copy(alpha = 0.72f),
             )
         }
         if (settings.themeId == "pearltide") {
