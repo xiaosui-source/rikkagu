@@ -60,10 +60,9 @@ object OcrTransformer : InputMessageTransformer, KoinComponent {
         ctx: TransformerContext,
         messages: List<UIMessage>,
     ): List<UIMessage> {
-        // 只有当"未配置独立图片识别模型"且主模型自带视觉能力时，才直接交给主模型看图。
-        // 若用户配置了图片识别模型（ocrModelId），即使主模型也能看图，也应优先走识别逻辑。
-        val userConfiguredOcr = ctx.settings.ocrModelId != null
-        if (!userConfiguredOcr && ctx.model.inputModalities.contains(Modality.IMAGE)) {
+        // 自动检测当前对话模型的输入模态：支持图片就原样交给它自己识别，
+        // 不支持图片才进入下方本地视觉/OCR兜底，避免额外调用其他模型。
+        if (ctx.model.inputModalities.contains(Modality.IMAGE)) {
             return messages
         }
 
