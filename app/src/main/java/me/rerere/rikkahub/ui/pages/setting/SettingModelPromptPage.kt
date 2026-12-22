@@ -1,5 +1,8 @@
 package me.rerere.rikkahub.ui.pages.setting
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +41,7 @@ import me.rerere.rikkahub.utils.plus
 
 @Composable
 internal fun PromptSettingsPage(settings: Settings, vm: SettingVM, contentPadding: PaddingValues) {
+    val context = LocalContext.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding + PaddingValues(horizontal = 16.dp),
@@ -80,6 +84,70 @@ internal fun PromptSettingsPage(settings: Settings, vm: SettingVM, contentPaddin
                 onPromptChange = { vm.updateSettings(settings.copy(ocrPrompt = it)) },
                 onResetPrompt = { vm.updateSettings(settings.copy(ocrPrompt = DEFAULT_OCR_PROMPT)) },
             )
+        }
+        item {
+            CardGroup(title = { Text("在线 AI 提示词库") }) {
+                item(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://prompts.chat/")))
+                        }
+                    },
+                    headlineContent = { Text("Prompts.chat") },
+                    supportingContent = { Text("免费、开源的通用提示词库，适用于多种 AI 模型") },
+                    trailingContent = {
+                        Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                )
+                item(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://flowgpt.com/")))
+                        }
+                    },
+                    headlineContent = { Text("FlowGPT") },
+                    supportingContent = { Text("社区分享的 ChatGPT、Claude 等提示词") },
+                    trailingContent = {
+                        Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                )
+                item(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://prompthero.com/")))
+                        }
+                    },
+                    headlineContent = { Text("PromptHero") },
+                    supportingContent = { Text("偏向 AI 绘图、图片和视频生成提示词") },
+                    trailingContent = {
+                        Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                )
+                item(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://promptbase.com/")))
+                        }
+                    },
+                    headlineContent = { Text("PromptBase") },
+                    supportingContent = { Text("提示词交易市场，包含免费和付费内容") },
+                    trailingContent = {
+                        Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                )
+                item(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.promptingguide.ai/")))
+                        }
+                    },
+                    headlineContent = { Text("Prompt Engineering Guide") },
+                    supportingContent = { Text("提示词编写方法、技巧与学习指南") },
+                    trailingContent = {
+                        Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(16.dp))
+                    },
+                )
+            }
         }
     }
 }
