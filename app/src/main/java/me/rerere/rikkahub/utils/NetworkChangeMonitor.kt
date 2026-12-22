@@ -43,15 +43,7 @@ object NetworkChangeMonitor {
     @Volatile private var started: Boolean = false
     @Volatile private var callback: ConnectivityManager.NetworkCallback? = null
 
-    /**
-     * Handle of the last default network we evicted for. `Network.getNetworkHandle()`
-     * returns a stable id for a given network instance. We compare it across
-     * `onAvailable` callbacks so a re-announcement of the same default network (which
-     * happens transiently when the OS reissues default after a settled-down period)
-     * doesn't fire eviction. Cleared on `onLost` so the next `onAvailable` always
-     * evicts even if the same physical network comes back with the same handle.
-     */
-    @Volatile private var lastDefaultHandle: Long? = null
+    private val handoffTracker = DefaultNetworkHandoffTracker()
 
     private val clients: MutableList<WeakReference<OkHttpClient>> = mutableListOf()
 
@@ -111,11 +103,10 @@ object NetworkChangeMonitor {
             val cb = object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
                     val handle = network.networkHandle
-                    val prev = lastDefaultHandle
-                    if (handle != prev) {
+                    val handoff = handoffTracker.onAvailable(handle)
+                    if (handoff != null) {
                         DiagnosticRecorder.record("network", "default_network_changed")
-                        Log.i(TAG, "default network changed ($prev -> $handle), evicting OkHttp pools to force DNS re-resolution")
-                        lastDefaultHandle = handle
+                        Log.i(TAG, "default network changed (${handoff.previousHandle} -> $handle), evicting OkHttp pools to force DNS re-resolution")
                         evictAll()
                         notifyNetworkChangeListeners()
                     }
@@ -125,8 +116,7 @@ object NetworkChangeMonitor {
                     // Clear so the next onAvailable evicts unconditionally, even when
                     // the same physical network reappears with the same handle id (the
                     // post-Termux-backgrounding case the monitor exists to fix).
-                    if (lastDefaultHandle == network.networkHandle) {
-                        lastDefaultHandle = null
+                    if (handoffTracker.onLost(network.networkHandle)) {
                         DiagnosticRecorder.record("network", "default_network_lost")
                     }
                 }
