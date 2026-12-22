@@ -35,8 +35,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,23 +50,56 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.dokar.sonner.ToastType
+import kotlinx.coroutines.launch
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
+import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.ui.components.nav.BackButton
 import me.rerere.rikkahub.ui.components.easteregg.EmojiBurstHost
 import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.context.LocalNavController
+import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.utils.openUrl
 import me.rerere.rikkahub.utils.plus
+import org.koin.compose.koinInject
 
 @Composable
 fun SettingAboutPage() {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val context = LocalContext.current
     val navController = LocalNavController.current
+    val toaster = LocalToaster.current
+    val scope = rememberCoroutineScope()
+    val settingsStore = koinInject<SettingsStore>()
+    val settings by settingsStore.settingsFlow.collectAsStateWithLifecycle()
+    var versionTaps by remember { mutableIntStateOf(0) }
+
+    fun onVersionTap() {
+        val current = settingsStore.settingsFlow.value
+        if (current.init) return
+        if (current.developerMode) {
+            toaster.show("已处于开发者模式", type = ToastType.Normal)
+            return
+        }
+        val taps = versionTaps + 1
+        versionTaps = taps
+        when {
+            taps >= 5 -> {
+                versionTaps = 0
+                scope.launch {
+                    settingsStore.update { it.copy(developerMode = true) }
+                }
+                toaster.show("已进入开发者模式", type = ToastType.Success)
+                navController.navigate(Screen.Developer)
+            }
+            taps >= 3 -> toaster.show("再点 ${5 - taps} 次进入开发者模式", type = ToastType.Normal)
+        }
+    }
     val emojiOptions = remember {
         listOf(
             "🎉", "✨", "🌟", "💫", "🎊", "🥳", "🎈", "🎆", "🎇", "🧨",
@@ -143,7 +178,7 @@ fun SettingAboutPage() {
                     ) {
                         item(
                             modifier = Modifier.combinedClickable(
-                                onClick = {},
+                                onClick = { onVersionTap() },
                                 onLongClick = { navController.navigate(Screen.Debug) },
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = LocalIndication.current,
@@ -154,6 +189,14 @@ fun SettingAboutPage() {
                             },
                             headlineContent = { Text(stringResource(R.string.about_page_version)) },
                         )
+                        if (settings.developerMode) {
+                            item(
+                                onClick = { navController.navigate(Screen.Developer) },
+                                leadingContent = { Icon(HugeIcons.Code, null) },
+                                supportingContent = { Text("日志与调试入口") },
+                                headlineContent = { Text("开发者选项") },
+                            )
+                        }
                         item(
                             leadingContent = { Icon(HugeIcons.SmartPhone01, null) },
                             supportingContent = {

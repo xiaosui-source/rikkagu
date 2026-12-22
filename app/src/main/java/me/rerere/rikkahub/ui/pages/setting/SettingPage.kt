@@ -48,6 +48,7 @@ import me.rerere.hugeicons.stroke.BookOpen01
 import me.rerere.hugeicons.stroke.Bookshelf01
 import me.rerere.hugeicons.stroke.Brain02
 import me.rerere.hugeicons.stroke.Clapping01
+import me.rerere.hugeicons.stroke.Code
 import me.rerere.hugeicons.stroke.Database02
 import me.rerere.hugeicons.stroke.GlobalSearch
 import me.rerere.hugeicons.stroke.ImageUpload
@@ -316,6 +317,14 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_page_about_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_page_about)) },
                     )
+                    if (settings.developerMode) {
+                        item(
+                            onClick = { navController.navigate(Screen.Developer) },
+                            leadingContent = { Icon(HugeIcons.Code, null) },
+                            supportingContent = { Text("日志与调试") },
+                            headlineContent = { Text("开发者选项") },
+                        )
+                    }
                     item(
                         onClick = {
                             val docUrl = "https://github.com/xiaosui-source/rikkagu"
