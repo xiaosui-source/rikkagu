@@ -23,6 +23,7 @@ import me.rerere.ai.core.InputSchema
 import me.rerere.ai.core.Tool
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.repository.SshHostRepository
+import me.rerere.rikkahub.utils.DiagnosticRecorder
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -138,6 +139,7 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                         if (destinationExists) runCatching { sftp.rename(backup, remotePath) }
                         throw renameError
                     }
+                    DiagnosticRecorder.record("transfer", "sftp_upload_completed", durationMs = 0)
                     buildJsonObject {
                         put("success", true)
                         put("remote_path", remotePath)
@@ -145,6 +147,7 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                         put("resumed_from_bytes", remoteLength.coerceAtMost(localFile.length()))
                     }
                 } catch (e: Throwable) {
+                    DiagnosticRecorder.record("transfer", "sftp_upload_failed")
                     buildJsonObject { put("error", "sftp resumable put failed: ${e.message ?: "unknown"}") }
                 } finally {
                     try { sftp.disconnect() } catch (_: Throwable) {}
@@ -190,6 +193,7 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                 try {
                     val remoteSize = sftp.lstat(remotePath).size
                     if (partialFile.exists() && partialFile.length() > remoteSize) partialFile.delete()
+                    val resumedBytes = partialFile.length()
                     // JSch RESUME appends from the existing local partial-file length.
                     sftp.get(remotePath, partialFile.absolutePath, null, ChannelSftp.RESUME)
                     if (partialFile.length() != remoteSize) {
@@ -204,9 +208,10 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                         put("success", true)
                         put("local_path", localFile.absolutePath)
                         put("bytes", localFile.length())
-                        put("resumed_from_bytes", (partialFile.length()).coerceAtMost(remoteSize))
+                        put("resumed_from_bytes", resumedBytes.coerceAtMost(remoteSize))
                     }
                 } catch (e: Throwable) {
+                    DiagnosticRecorder.record("transfer", "sftp_download_failed")
                     buildJsonObject { put("error", "sftp resumable get failed: ${e.message ?: "unknown"}") }
                 } finally {
                     // Keep the partial file after interruption so the next attempt can resume.
