@@ -62,9 +62,7 @@ object OcrTransformer : InputMessageTransformer, KoinComponent {
     ): List<UIMessage> {
         // 只有当"未配置独立图片识别模型"且主模型自带视觉能力时，才直接交给主模型看图。
         // 若用户配置了图片识别模型（ocrModelId），即使主模型也能看图，也应优先走识别逻辑。
-        val userConfiguredOcr = runCatching {
-            get<SettingsStore>().settingsFlow.value.ocrModelId != null
-        }.getOrDefault(false)
+        val userConfiguredOcr = ctx.settings.ocrModelId != null
         if (!userConfiguredOcr && ctx.model.inputModalities.contains(Modality.IMAGE)) {
             return messages
         }
@@ -169,7 +167,9 @@ object OcrTransformer : InputMessageTransformer, KoinComponent {
 
         // 纯本地：同时识别「图片样子」（物体/场景标签）和「图片文字」（OCR），
         // 弱模型也能完整理解图片内容，不依赖外部 API
-        if (settings.offlineOcrEnabled) {
+        // 主模型不支持视觉、且未配置独立视觉模型时，始终启用本地识图兜底。
+        // offlineOcrEnabled 不再作为总开关：用户要求所有模型默认都能理解图片。
+        run {
             // 1. 识别图片样子（ML Kit 图像标签：物体/场景/内容描述）
             val labelResult = performImageLabeling(part)
             // 2. OCR 文字（ML Kit 中文识别）
