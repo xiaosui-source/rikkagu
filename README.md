@@ -61,10 +61,16 @@
 - 二维码快速导入/导出供应商配置
 - **模型管理** — 手动添加模型（不自动拉取 API 全部模型，界面清爽）
 
-### 🖼️ 多模态输入
-- 图片识别与理解
-- 文档解析（PDF、DOCX、PPTX、EPUB）
-- OCR 图片文字提取
+### 🖼️ 多模态输入与文件理解
+- **模型原生视觉优先** — 自动检查当前模型是否支持图片输入；支持时直接将原图交给当前模型，不额外替换视觉模型
+- **图片识别兜底** — 当前模型不支持视觉时，自动尝试本地图片分析，包括 ML Kit 图像标签、中文 OCR、二维码/条码识别及基础图像信息提取
+- **文档解析** — 支持 PDF、DOCX、PPTX、EPUB 等已有专用解析器
+- **扩展格式识别与提取** — 对 XLSX、XLSM、ODT、ODS、ODP、RTF、HTML、CSV、TSV、JSON、XML、YAML、Markdown、TXT、常见源码/配置/日志文件等尝试提取文本
+- **压缩包处理** — ZIP、JAR、APK、AAR、CBZ 等可读取文件清单，并尝试提取其中可识别的文本文件
+- **附件来源兼容** — 自动读取本地 file URI 与 Android content URI 附件
+- **明确解析边界** — 对未知二进制、加密、损坏或专有格式给出无法解析的提示，不把乱码冒充文件内容
+
+> 文件解析采用格式识别、专用解析器和通用文本/压缩包提取相结合的方式。不同格式的提取完整度不同；旧式 DOC/XLS/PPT、加密文件、扫描版 PDF、复杂嵌入对象及专有格式不保证完整解析。模型自身支持的文件/媒体输入仍应优先使用模型原生能力。
 
 ### 🛠️ Extensions
 - **APK Reverse Engineering** — Analyze APK files, decompile to Java source
@@ -87,6 +93,11 @@
 - **会话独立系统提示词** — 每个会话可单独定义系统提示词
 - **Chatbox 聊天记录导入** — 从 Chatbox 导入历史对话
 - **⚙️ proot 工作区** — 完整 APK 流水线：**免root脱壳**（Unicorn 模拟执行加固 so 自动 dump dex）→ **二改**（apktool/jadx 反编译+重打包+apksigner 签名）→ **编译 APK**（自动装 Java17+Android SDK+Gradle，**按手机内存自动调节 JVM 堆/worker 防卡死**）
+
+### 🧠 AI 对话体验与提示词
+- **自然交流风格** — 默认对话指引倾向自然、简洁、真诚的表达，减少客服腔、套路开场和重复复述；不确定时应明确说明
+- **提示词库** — 在助手提示词设置中浏览、搜索并选择提示词，应用后直接写入助手系统提示词，无需手动复制粘贴
+- **模型视觉能力自动判断** — 按当前模型的输入模态选择原生视觉或本地识图兜底，不要求用户逐个模型手动切换识图方案
 
 ### 📝 富文本渲染
 - Markdown 完整支持
@@ -118,7 +129,7 @@
 │   └── data/ai/tools/    # 工具系统（APK脱壳/二改等）
 ├── ai/           # AI SDK 抽象层（OpenAI / Google / Anthropic）
 ├── common/       # 通用工具与扩展
-├── document/     # 文档解析（PDF / DOCX / PPTX / EPUB）
+├── document/     # 文档解析（PDF / DOCX / PPTX / EPUB；其他格式由附件转换层扩展提取）
 ├── highlight/    # 代码语法高亮
 ├── search/       # 搜索功能 SDK（Exa / Tavily / 智谱 / Custom JS）
 ├── speech/       # 语音识别与 TTS
