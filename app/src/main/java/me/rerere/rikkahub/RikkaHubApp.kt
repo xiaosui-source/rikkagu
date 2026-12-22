@@ -41,6 +41,7 @@ import me.rerere.rikkahub.data.service.DailySummaryService
 
 import me.rerere.rikkahub.service.ChatService
 import me.rerere.rikkahub.utils.CrashHandler
+import me.rerere.rikkahub.utils.DiagnosticRecorder
 import me.rerere.rikkahub.utils.DatabaseUtil
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
