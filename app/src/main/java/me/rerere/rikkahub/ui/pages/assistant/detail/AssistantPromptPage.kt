@@ -230,30 +230,6 @@ private fun AssistantPromptContent(
                     Text("从在线 AI 提示词库选择并自动应用")
                 }
 
-                Column {
-                    Text(
-                        text = stringResource(R.string.assistant_page_available_variables),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        DefaultPlaceholderProvider.placeholders.forEach { (k, info) ->
-                            Tag(
-                                onClick = {
-                                    systemPromptValue.insertAtCursor("{{$k}}")
-                                }
-                            ) {
-                                info.displayName()
-                                Text(": {{$k}}")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         if (showOnlinePrompts) {
             val filteredPrompts = remember(onlinePrompts, onlinePromptQuery) {
                 onlinePrompts.filter {
@@ -325,6 +301,30 @@ private fun AssistantPromptContent(
                     TextButton(onClick = { showOnlinePrompts = false }) { Text("关闭") }
                 }
             )
+        }
+
+                Column {
+                    Text(
+                        text = stringResource(R.string.assistant_page_available_variables),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        DefaultPlaceholderProvider.placeholders.forEach { (k, info) ->
+                            Tag(
+                                onClick = {
+                                    systemPromptValue.insertAtCursor("{{$k}}")
+                                }
+                            ) {
+                                info.displayName()
+                                Text(": {{$k}}")
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         Card(
