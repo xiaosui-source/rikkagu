@@ -944,6 +944,14 @@ private class PluginWebViewClient(
         DiagnosticRecorder.record("webview", "plugin_webview_ssl_certificate_error")
     }
 
+    override fun onRenderProcessGone(
+        view: WebView?,
+        detail: android.webkit.RenderProcessGoneDetail?,
+    ): Boolean {
+        DiagnosticRecorder.record("webview", "plugin_webview_renderer_gone")
+        return true
+    }
+
     private fun handleBridgeCall(webView: WebView, url: String) {
         val uri = Uri.parse(url)
         val method = uri.host ?: return
