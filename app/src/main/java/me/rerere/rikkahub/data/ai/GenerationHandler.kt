@@ -438,7 +438,7 @@ class GenerationHandler(
                                 parts = listOf(UIMessagePart.Text(pureThinkingWarning))
                             ))))
                             // 将告警作为工具结果注入到历史，让AI知道需要继续输出
-                            internalForcePrompt = "$internalForcePrompt\n【系统指令】你刚才的回复只有思考内容而没有正式回答。请立刻输出完整的正式答案，不要再沉默。\n"
+                            forcePrompt = "你刚才的回复只有思考内容而没有正式回答。请立刻输出完整的正式答案，不要再沉默。"
                             continue
                         }
                     }
