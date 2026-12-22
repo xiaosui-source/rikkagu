@@ -25,6 +25,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceError
+import android.webkit.SslErrorHandler
+import me.rerere.rikkahub.utils.DiagnosticRecorder
 import android.webkit.ValueCallback
 import android.widget.FrameLayout
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -84,6 +88,51 @@ import org.koin.compose.koinInject
 import java.io.File
 
 private const val TAG = "PluginWebViewPage"
+
+private const val PLUGIN_WEB_COMPATIBILITY_SCRIPT = """
+(function () {
+  try {
+    if (typeof Promise !== 'undefined' && typeof Promise.withResolvers !== 'function') {
+      Promise.withResolvers = function () {
+        var resolve, reject;
+        var promise = new Promise(function (res, rej) { resolve = res; reject = rej; });
+        return { promise: promise, resolve: resolve, reject: reject };
+      };
+    }
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.any !== 'function' &&
+        typeof AbortController !== 'undefined') {
+      AbortSignal.any = function (signals) {
+        var controller = new AbortController();
+        var list = Array.prototype.slice.call(signals || []);
+        var listeners = [];
+        function cleanup() {
+          listeners.forEach(function (item) {
+            try { item.signal.removeEventListener('abort', item.listener); } catch (_) {}
+          });
+          listeners = [];
+        }
+        function abortFrom(signal) {
+          if (!controller.signal.aborted) {
+            controller.abort(signal.reason);
+            cleanup();
+          }
+        }
+        for (var i = 0; i < list.length; i++) {
+          var signal = list[i];
+          if (!signal) continue;
+          if (signal.aborted) { abortFrom(signal); break; }
+          var listener = function (event) { abortFrom(event.target); };
+          signal.addEventListener('abort', listener, { once: true });
+          listeners.push({ signal: signal, listener: listener });
+        }
+        return controller.signal;
+      };
+    }
+  } catch (_) {}
+})();
+"""
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -851,7 +900,49 @@ private class PluginWebViewClient(
 
     override fun onPageFinished(view: WebView?, url: String?) {
         super.onPageFinished(view, url)
+        view?.evaluateJavascript(PLUGIN_WEB_COMPATIBILITY_SCRIPT, null)
         view?.evaluateJavascript(bridgeJavascript, null)
+    }
+
+    override fun onReceivedError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        error: WebResourceError?,
+    ) {
+        super.onReceivedError(view, request, error)
+        if (request?.isForMainFrame != true) return
+        val event = when (error?.errorCode) {
+            -2 -> "plugin_webview_dns_failed"
+            -6 -> "plugin_webview_connection_failed"
+            -8 -> "plugin_webview_timeout"
+            -11 -> "plugin_webview_ssl_failed"
+            else -> "plugin_webview_load_failed"
+        }
+        DiagnosticRecorder.record("webview", event, httpCode = error?.errorCode)
+    }
+
+    override fun onReceivedHttpError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        errorResponse: android.webkit.WebResourceResponse?,
+    ) {
+        super.onReceivedHttpError(view, request, errorResponse)
+        if (request?.isForMainFrame == true) {
+            DiagnosticRecorder.record(
+                "webview",
+                "plugin_webview_http_error",
+                httpCode = errorResponse?.statusCode,
+            )
+        }
+    }
+
+    override fun onReceivedSslError(
+        view: WebView?,
+        handler: SslErrorHandler?,
+        error: android.net.http.SslError?,
+    ) {
+        handler?.cancel()
+        DiagnosticRecorder.record("webview", "plugin_webview_ssl_certificate_error")
     }
 
     private fun handleBridgeCall(webView: WebView, url: String) {
