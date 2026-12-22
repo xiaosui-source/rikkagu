@@ -31,6 +31,7 @@ import me.rerere.ai.ui.UIMessagePart
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.ConcurrentHashMap
 
 private const val TAG = "BrowserTools"
 private const val DEFAULT_TIMEOUT_MS = 15_000L
@@ -415,6 +416,8 @@ fun createBrowserTools(context: Context): List<Tool> {
                     put("count", reqs.size)
                     put("requests", JsonPrimitive(reqs.joinToString("\n")))
                 }.toString()))
+            }
+        ),
             
         // 10. browser_tabs - 管理浏览器标签页
         Tool(
@@ -441,7 +444,7 @@ fun createBrowserTools(context: Context): List<Tool> {
                 when (action) {
                     "list" -> {
                         listOf(UIMessagePart.Text(buildJsonObject {
-                            put("tabs", com.google.gson.JsonArray().apply { add("current") })
+                            put("tabs", JsonArray(listOf(JsonPrimitive("current"))))
                             put("active_index", 0)
                         }.toString()))
                     }
@@ -523,7 +526,7 @@ fun createBrowserTools(context: Context): List<Tool> {
             },
             execute = { input ->
                 val key = input.jsonObject["key"]?.jsonPrimitive?.contentOrNull ?: return@Tool listOf(UIMessagePart.Text("{\"error\":\"key required\"}"))
-                val safeKey = key.replace("'", "\'").replace("\", "\\")
+                val safeKey = key.replace("'", "\\'").replace("\\", "\\\\")
                 val js = "document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'$safeKey'}));"
                 mainHandler.post { webViewRef.get()?.evaluateJavascript(js) {} }
                 listOf(UIMessagePart.Text(buildJsonObject { put("pressed", key); put("success", true) }.toString()))
@@ -630,168 +633,6 @@ fun createBrowserTools(context: Context): List<Tool> {
     }
 }
 
-        // 18. browser_close
-        Tool(
-            name = "browser_close",
-            description = "Close the current browser tab.",
-            needsApproval = false,
-            parameters = { InputSchema.Obj(properties = buildJsonObject { }) },
-            execute = {
-                webViewRef.set(null)
-                listOf(UIMessagePart.Text(buildJsonObject {
-                    put("closed", true)
-                    put("message", "Tab closed")
-                }.toString()))
-            }
-        ),
-
-        // 19. browser_fill_form - 填写多个表单字段
-        Tool(
-            name = "browser_fill_form",
-            description = "Fill multiple form fields in the browser page by CSS selectors.",
-            needsApproval = true,
-            parameters = {
-                InputSchema.Obj(
-                    properties = buildJsonObject {
-                        put("fields", buildJsonObject {
-                            put("type", "array")
-                            put("description", "Array of field objects with selector and value")
-                        })
-                    },
-                    required = listOf("fields")
-                )
-            },
-            execute = { input ->
-                val fieldsJson = input.jsonObject["fields"]?.jsonPrimitive?.contentOrNull ?: return@Tool listOf(UIMessagePart.Text("{\"error\":\"fields required\"}"))
-                val js = "((function() { " +
-                    var results = emptyList<String>()
-                    try {
-                        val fields = kotlinx.serialization.json.Json.decodeFromString<List<Map<String, String>>>(fieldsJson)
-                        for (field in fields) {
-                            val selector = field["selector"] ?: continue
-                            val value = field["value"] ?: continue
-                            results += "document.querySelector('$selector')?.value='$value';"
-                        }
-                    } catch(e: Exception) {
-                        return@Tool listOf(UIMessagePart.Text("{\"error\":\"Invalid fields format\"}"))
-                    }
-                    results.joinToString(" ") + " return 'Filled'; })())"
-                mainHandler.post { webViewRef.get()?.evaluateJavascript(js) {} }
-                listOf(UIMessagePart.Text(buildJsonObject {
-                    put("filled", results.size)
-                    put("success", true)
-                }.toString()))
-            }
-        ),
-
-        // 20. browser_file_upload - 选择文件上传
-        Tool(
-            name = "browser_file_upload",
-            description = "Trigger file upload dialog for a file input element.",
-            needsApproval = true,
-            parameters = {
-                InputSchema.Obj(
-                    properties = buildJsonObject {
-                        put("selector", buildJsonObject { put("type", "string"); put("description", "File input selector") })
-                        put("path", buildJsonObject { put("type", "string"); put("description", "File path to upload") })
-                    },
-                    required = listOf("selector")
-                )
-            },
-            execute = { input ->
-                val selector = input.jsonObject["selector"]?.jsonPrimitive?.contentOrNull ?: return@Tool listOf(UIMessagePart.Text("{\"error\":\"selector required\"}"))
-                val path = input.jsonObject["path"]?.jsonPrimitive?.contentOrNull ?: ""
-                val js = "var input=document.querySelector('$selector');if(input){input.setAttribute('webkitdirectory','');input.value='$path';var e=new Event('change',{bubbles:true});input.dispatchEvent(e);}"
-                mainHandler.post { webViewRef.get()?.evaluateJavascript(js) {} }
-                listOf(UIMessagePart.Text(buildJsonObject {
-                    put("triggered", true)
-                    put("selector", selector)
-                }.toString()))
-            }
-        ),
-
-        // 21. browser_take_screenshot - 截图
-        Tool(
-            name = "browser_take_screenshot",
-            description = "Take a screenshot of the current browser page.",
-            needsApproval = false,
-            parameters = {
-                InputSchema.Obj(
-                    properties = buildJsonObject {
-                        put("filename", buildJsonObject { put("type", "string"); put("description", "Output filename (optional)") })
-                        put("fullPage", buildJsonObject { put("type", "boolean"); put("description", "Full page or viewport") })
-                    },
-                    required = emptyList()
-                )
-            },
-            execute = { input ->
-                val filename = input.jsonObject["filename"]?.jsonPrimitive?.contentOrNull ?: "screenshot_${System.currentTimeMillis()}.png"
-                val fullPage = input.jsonObject["fullPage"]?.jsonPrimitive?.contentOrNull?.toBoolean() ?: false
-                val webView = webViewRef.get() ?: return@Tool listOf(UIMessagePart.Text("{\"error\":\"No active browser\"}"))
-                val latch = java.util.concurrent.Semaphore(0)
-                var result: String? = null
-                mainHandler.post {
-                    val bitmap = if (fullPage) {
-                        // 全页截图（简化：仅截图可见区域）
-                        val w = webView.width
-                        val h = webView.height
-                        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-                        webView.draw(android.graphics.Canvas(bmp))
-                        bmp
-                    } else {
-                        webView.draw(android.graphics.Canvas(android.graphics.Bitmap.createBitmap(webView.width, webView.height, android.graphics.Bitmap.Config.ARGB_8888)))
-                    }
-                    val f = java.io.File(android.os.Environment.getExternalStorageDirectory(), "RikkaHub/$filename")
-                    f.parentFile?.mkdirs()
-                    val fos = java.io.FileOutputStream(f)
-                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, fos)
-                    fos.close()
-                    result = f.absolutePath
-                    latch.release()
-                    latch.close()
-                }
-                latch.acquire()
-                listOf(UIMessagePart.Text(buildJsonObject {
-                    put("saved", result != null)
-                    put("path", result)
-                    put("fullPage", fullPage)
-                }.toString()))
-            }
-        ),
-
-        // 22. browser_type - 在元素中输入文本
-        Tool(
-            name = "browser_type",
-            description = "Type text into a browser element by CSS selector ref.",
-            needsApproval = true,
-            parameters = {
-                InputSchema.Obj(
-                    properties = buildJsonObject {
-                        put("ref", buildJsonObject { put("type", "string"); put("description", "CSS selector") })
-                        put("text", buildJsonObject { put("type", "string"); put("description", "Text to type") })
-                        put("submit", buildJsonObject { put("type", "boolean"); put("description", "Press Enter after typing") })
-                        put("slowly", buildJsonObject { put("type", "boolean"); put("description", "Type character by character") })
-                    },
-                    required = listOf("ref", "text")
-                )
-            },
-            execute = { input ->
-                val ref = input.jsonObject["ref"]?.jsonPrimitive?.contentOrNull ?: return@Tool listOf(UIMessagePart.Text("{\"error\":\"ref required\"}"))
-                val text = input.jsonObject["text"]?.jsonPrimitive?.contentOrNull ?: ""
-                val submit = input.jsonObject["submit"]?.jsonPrimitive?.contentOrNull?.toBoolean() ?: false
-                val slowly = input.jsonObject["slowly"]?.jsonPrimitive?.contentOrNull?.toBoolean() ?: false
-                val safeText = text.replace("'", "\'").replace("\", "\\")
-                var js = "var el=document.querySelector('$ref');if(el){el.focus();el.value='$safeText';var e=new Event('input',{bubbles:true});el.dispatchEvent(e);}"
-                if (submit) js += "el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));"
-                mainHandler.post { webViewRef.get()?.evaluateJavascript(js) {} }
-                listOf(UIMessagePart.Text(buildJsonObject {
-                    put("typed", true)
-                    put("ref", ref)
-                    put("text", text)
-                }.toString()))
-            }
-        ),
-
 private fun createWebView(context: Context): WebView {
     val webView = WebView(context)
     webView.settings.javaScriptEnabled = true
@@ -814,7 +655,7 @@ private fun createWebView(context: Context): WebView {
  * 多标签浏览器管理器
  */
 class MultiTabBrowserManager(private val context: Context) {
-    private val tabs = ConcurrentHashMap<String, BrowserTab>()
+    internal val tabs = ConcurrentHashMap<String, BrowserTab>()
     private val activeTabId = AtomicReference<String?>(null)
     
     /**
@@ -875,7 +716,7 @@ class MultiTabBrowserManager(private val context: Context) {
  * 单个浏览器标签页
  */
 class BrowserTab(internal val context: Context, val tabId: String) {
-    private val webView = WebView(context).apply {
+    internal val webView = WebView(context)
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         webViewClient = object : WebViewClient() {
