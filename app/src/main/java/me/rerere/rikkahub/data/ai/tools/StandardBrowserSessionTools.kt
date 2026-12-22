@@ -41,13 +41,13 @@ import me.rerere.R
 import me.rerere.rikkahub.application.ActivityLifecycleManager
 import me.rerere.rikkahub.tools.StringResultData
 import me.rerere.rikkahub.tools.ToolExecutor
-me.rerere.rikkahub.tools.defaultTool.websession.browser.*
-me.rerere.rikkahub.tools.defaultTool.websession.userscript.UserscriptInstallSourceType
-me.rerere.rikkahub.tools.defaultTool.websession.userscript.runtime.WebSessionUserscriptManager
-me.rerere.rikkahub.tools.defaultTool.websession.userscript.storage.UserscriptRepository
-me.rerere.rikkahub.data.model.AITool
-me.rerere.rikkahub.data.model.ToolResult
-android.util.Log
+me.rerere.rikkahub.tools.defaultTool.websession.browser.*import me.rerere.rikkahub.tools.defaultTool.websession.browser.*
+me.rerere.rikkahub.tools.defaultTool.websession.userscript.UserscriptInstallSourceTypeimport me.rerere.rikkahub.tools.defaultTool.websession.userscript.UserscriptInstallSourceType
+me.rerere.rikkahub.tools.defaultTool.websession.userscript.runtime.WebSessionUserscriptManagerimport me.rerere.rikkahub.tools.defaultTool.websession.userscript.runtime.WebSessionUserscriptManager
+me.rerere.rikkahub.tools.defaultTool.websession.userscript.storage.UserscriptRepositoryimport me.rerere.rikkahub.tools.defaultTool.websession.userscript.storage.UserscriptRepository
+me.rerere.rikkahub.data.model.AIToolimport me.rerere.rikkahub.data.model.AITool
+me.rerere.rikkahub.data.model.ToolResultimport me.rerere.rikkahub.data.model.ToolResult
+android.util.Logimport android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
