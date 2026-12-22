@@ -20,6 +20,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,6 +78,19 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.ai.core.MessageRole
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
 import me.rerere.ai.provider.Model
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
@@ -149,6 +168,28 @@ private fun AssistantPromptContent(
 ) {
     val context = LocalContext.current
     val templateTransformer = koinInject<TemplateTransformer>()
+    val httpClient = koinInject<HttpClient>()
+    val coroutineScope = rememberCoroutineScope()
+    var showOnlinePrompts by remember { mutableStateOf(false) }
+    var onlinePromptQuery by remember { mutableStateOf("") }
+    var onlinePrompts by remember { mutableStateOf<List<RemotePrompt>>(emptyList()) }
+    var loadingOnlinePrompts by remember { mutableStateOf(false) }
+    var onlinePromptError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(showOnlinePrompts) {
+        if (showOnlinePrompts && onlinePrompts.isEmpty() && !loadingOnlinePrompts) {
+            loadingOnlinePrompts = true
+            onlinePromptError = null
+            try {
+                onlinePrompts = loadRemotePrompts(httpClient)
+                if (onlinePrompts.isEmpty()) onlinePromptError = "提示词库暂时没有返回可用内容"
+            } catch (error: Exception) {
+                onlinePromptError = error.message ?: "加载提示词失败，请检查网络后重试"
+            } finally {
+                loadingOnlinePrompts = false
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -185,6 +226,9 @@ private fun AssistantPromptContent(
                     minLines = 5,
                     maxLines = 10
                 )
+                TextButton(onClick = { showOnlinePrompts = true }) {
+                    Text("从在线 AI 提示词库选择并自动应用")
+                }
 
                 Column {
                     Text(
@@ -208,6 +252,79 @@ private fun AssistantPromptContent(
                     }
                 }
             }
+        }
+
+        if (showOnlinePrompts) {
+            val filteredPrompts = remember(onlinePrompts, onlinePromptQuery) {
+                onlinePrompts.filter {
+                    onlinePromptQuery.isBlank() ||
+                        it.title.contains(onlinePromptQuery, ignoreCase = true) ||
+                        it.category.contains(onlinePromptQuery, ignoreCase = true) ||
+                        it.snippet.contains(onlinePromptQuery, ignoreCase = true)
+                }
+            }
+            AlertDialog(
+                onDismissRequest = { showOnlinePrompts = false },
+                title = { Text("在线 AI 提示词库") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = onlinePromptQuery,
+                            onValueChange = { onlinePromptQuery = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("搜索提示词或分类") }
+                        )
+                        when {
+                            loadingOnlinePrompts -> CircularProgressIndicator()
+                            onlinePromptError != null -> Text(onlinePromptError!!)
+                            filteredPrompts.isEmpty() -> Text("没有匹配的提示词")
+                            else -> LazyColumn(
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                items(filteredPrompts, key = { it.id }) { remotePrompt ->
+                                    TextButton(
+                                        onClick = {
+                                            coroutineScope.launch {
+                                                try {
+                                                    val fullPrompt = remotePrompt.prompt
+                                                        ?: loadRemotePromptDetail(httpClient, remotePrompt.id)
+                                                    if (fullPrompt.isBlank()) {
+                                                        onlinePromptError = "这条提示词没有可用正文"
+                                                    } else {
+                                                        systemPromptValue.edit {
+                                                            replace(0, length, fullPrompt)
+                                                        }
+                                                        showOnlinePrompts = false
+                                                        onlinePromptQuery = ""
+                                                    }
+                                                } catch (error: Exception) {
+                                                    onlinePromptError = error.message ?: "获取提示词正文失败"
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(modifier = Modifier.fillMaxWidth()) {
+                                            Text(remotePrompt.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(
+                                                "${remotePrompt.category} · ${remotePrompt.snippet}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showOnlinePrompts = false }) { Text("关闭") }
+                }
+            )
         }
 
         Card(
@@ -801,3 +918,64 @@ private fun AssistantRegexCard(
         }
     }
 }
+
+
+private data class RemotePrompt(
+    val id: String,
+    val title: String,
+    val category: String,
+    val snippet: String,
+    val prompt: String? = null,
+)
+
+private const val REMOTE_PROMPT_API = "https://prompts.axiomrepo.tech/v1"
+
+private fun JsonElement?.asText(): String? =
+    runCatching { this?.jsonPrimitive?.contentOrNull }.getOrNull()
+
+private fun parseRemotePromptArray(root: JsonElement): List<RemotePrompt> {
+    val rootObject = root as? JsonObject
+    val array = (root as? JsonArray)
+        ?: (rootObject?.get("prompts") as? JsonArray)
+        ?: (rootObject?.get("items") as? JsonArray)
+        ?: (rootObject?.get("data") as? JsonArray)
+        ?: (rootObject?.get("results") as? JsonArray)
+        ?: return emptyList()
+
+    return array.mapNotNull { element ->
+        val item = element as? JsonObject ?: return@mapNotNull null
+        val id = item["id"].asText() ?: item["slug"].asText() ?: return@mapNotNull null
+        val title = item["title"].asText() ?: item["name"].asText() ?: return@mapNotNull null
+        val category = item["category"].asText() ?: item["category_name"].asText() ?: "General"
+        val promptText = item["prompt"].asText() ?: item["content"].asText()
+        val snippet = item["snippet"].asText()
+            ?: item["description"].asText()
+            ?: promptText?.take(180)
+            ?: ""
+        RemotePrompt(id, title, category, snippet, promptText?.takeIf { it.isNotBlank() })
+    }
+}
+
+private suspend fun loadRemotePrompts(client: HttpClient): List<RemotePrompt> {
+    val catalogText = client.get("$REMOTE_PROMPT_API/catalog.json").bodyAsText()
+    val catalog = parseRemotePromptArray(Json.parseToJsonElement(catalogText))
+    if (catalog.isNotEmpty()) return catalog
+
+    val indexText = client.get("$REMOTE_PROMPT_API/index.json").bodyAsText()
+    return parseRemotePromptArray(Json.parseToJsonElement(indexText))
+}
+
+private suspend fun loadRemotePromptDetail(client: HttpClient, id: String): String {
+    val encodedId = java.net.URLEncoder.encode(id, Charsets.UTF_8.name())
+    val root = Json.parseToJsonElement(
+        client.get("$REMOTE_PROMPT_API/prompts/$encodedId.json").bodyAsText()
+    )
+    val obj = root as? JsonObject ?: return ""
+    val nested = obj["data"] as? JsonObject
+    return obj["prompt"].asText()
+        ?: obj["content"].asText()
+        ?: nested?.get("prompt").asText()
+        ?: nested?.get("content").asText()
+        ?: ""
+}
+
