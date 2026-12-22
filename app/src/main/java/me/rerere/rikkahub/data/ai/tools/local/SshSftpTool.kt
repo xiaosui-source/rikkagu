@@ -87,7 +87,8 @@ private suspend fun withSavedHostSession(
 fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
     name = "ssh_upload",
     description = """
-        Upload a local file from the device to a remote path on a saved SSH host using SFTP.
+        Upload a local file from the device to a remote path on a saved SSH host using resumable SFTP.
+        Interrupted uploads keep a uniquely named partial remote file and resume on the next attempt.
         Both paths are absolute file paths. The remote directory must already exist.
     """.trimIndent().replace("\n", " "),
     parameters = {
@@ -118,9 +119,10 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                 val sftp = openSftp(session)
                 val uploadPart = "$remotePath.lingxi-${localFile.length()}-${localFile.lastModified()}.part"
                 try {
-                    val remoteLength = runCatching { sftp.lstat(uploadPart).size }.getOrNull() ?: 0L
-                    if (remoteLength > localFile.length()) {
+                    var resumedBytes = runCatching { sftp.lstat(uploadPart).size }.getOrNull() ?: 0L
+                    if (resumedBytes > localFile.length()) {
                         runCatching { sftp.rm(uploadPart) }
+                        resumedBytes = 0L
                     }
                     // JSch RESUME continues from the existing remote partial-file length.
                     sftp.put(localFile.absolutePath, uploadPart, null, ChannelSftp.RESUME)
@@ -144,7 +146,7 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                         put("success", true)
                         put("remote_path", remotePath)
                         put("bytes", localFile.length())
-                        put("resumed_from_bytes", remoteLength.coerceAtMost(localFile.length()))
+                        put("resumed_from_bytes", resumedBytes.coerceAtMost(localFile.length()))
                     }
                 } catch (e: Throwable) {
                     DiagnosticRecorder.record("transfer", "sftp_upload_failed")
@@ -162,9 +164,10 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
 fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
     name = "ssh_download",
     description = """
-        Download a remote file from a saved SSH host to a local path on the device using SFTP.
-        Both paths are absolute file paths. The local directory must already exist (or be the
-        app's cache/files dir).
+        Download a remote file from a saved SSH host to a local path using resumable SFTP.
+        Interrupted downloads keep a temporary partial file and resume when the remote file size
+        and modification time still match. Both paths are absolute file paths. The local directory
+        must already exist (or be the app's cache/files dir).
     """.trimIndent().replace("\n", " "),
     parameters = {
         InputSchema.Obj(
@@ -189,10 +192,16 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
         val payload = runCancellableSshOp(timeoutSec * 1000L) { sessionRef ->
             withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
                 val sftp = openSftp(session)
-                val partialFile = File(localFile.parentFile ?: context.cacheDir, localFile.name + ".lingxi-part")
+                val partialFile = File(localFile.parentFile ?: context.cacheDir, localFile.name + ".lingxi-${remotePath.hashCode()}.part")
+                val partialMetadata = File(partialFile.parentFile, partialFile.name + ".meta")
                 try {
-                    val remoteSize = sftp.lstat(remotePath).size
-                    if (partialFile.exists() && partialFile.length() > remoteSize) partialFile.delete()
+                    val remoteAttributes = sftp.lstat(remotePath)
+                    val remoteSize = remoteAttributes.size
+                    val remoteVersion = "$remoteSize:${remoteAttributes.getMTime()}"
+                    if (partialFile.exists() && (!partialMetadata.isFile || partialMetadata.readText() != remoteVersion || partialFile.length() > remoteSize)) {
+                        partialFile.delete()
+                    }
+                    partialMetadata.writeText(remoteVersion)
                     val resumedBytes = partialFile.length()
                     // JSch RESUME appends from the existing local partial-file length.
                     sftp.get(remotePath, partialFile.absolutePath, null, ChannelSftp.RESUME)
@@ -204,6 +213,7 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                     } catch (_: Exception) {
                         Files.move(partialFile.toPath(), localFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
                     }
+                    partialMetadata.delete()
                     buildJsonObject {
                         put("success", true)
                         put("local_path", localFile.absolutePath)
