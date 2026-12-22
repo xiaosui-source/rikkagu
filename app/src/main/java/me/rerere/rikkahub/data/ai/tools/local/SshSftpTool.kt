@@ -24,6 +24,8 @@ import me.rerere.ai.core.Tool
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.rikkahub.data.repository.SshHostRepository
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.atomic.AtomicReference
 
 private const val TAG_SFTP = "SshSftpTool"
@@ -113,15 +115,37 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
         val payload = runCancellableSshOp(timeoutSec * 1000L) { sessionRef ->
             withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
                 val sftp = openSftp(session)
+                val uploadPart = "$remotePath.lingxi-${localFile.length()}-${localFile.lastModified()}.part"
                 try {
-                    localFile.inputStream().use { input -> sftp.put(input, remotePath) }
+                    val remoteLength = runCatching { sftp.lstat(uploadPart).size }.getOrNull() ?: 0L
+                    if (remoteLength > localFile.length()) {
+                        runCatching { sftp.rm(uploadPart) }
+                    }
+                    // JSch RESUME continues from the existing remote partial-file length.
+                    sftp.put(localFile.absolutePath, uploadPart, null, ChannelSftp.RESUME)
+
+                    // Preserve an existing destination until the new upload is complete.
+                    val backup = "$remotePath.lingxi-backup"
+                    val destinationExists = runCatching { sftp.lstat(remotePath); true }.getOrDefault(false)
+                    if (destinationExists) {
+                        runCatching { sftp.rm(backup) }
+                        sftp.rename(remotePath, backup)
+                    }
+                    try {
+                        sftp.rename(uploadPart, remotePath)
+                        if (destinationExists) runCatching { sftp.rm(backup) }
+                    } catch (renameError: Throwable) {
+                        if (destinationExists) runCatching { sftp.rename(backup, remotePath) }
+                        throw renameError
+                    }
                     buildJsonObject {
                         put("success", true)
                         put("remote_path", remotePath)
                         put("bytes", localFile.length())
+                        put("resumed_from_bytes", remoteLength.coerceAtMost(localFile.length()))
                     }
                 } catch (e: Throwable) {
-                    buildJsonObject { put("error", "sftp put failed: ${e.message ?: "unknown"}") }
+                    buildJsonObject { put("error", "sftp resumable put failed: ${e.message ?: "unknown"}") }
                 } finally {
                     try { sftp.disconnect() } catch (_: Throwable) {}
                 }
@@ -162,22 +186,30 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
         val payload = runCancellableSshOp(timeoutSec * 1000L) { sessionRef ->
             withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
                 val sftp = openSftp(session)
-                var ok = false
+                val partialFile = File(localFile.parentFile ?: context.cacheDir, localFile.name + ".lingxi-part")
                 try {
-                    localFile.outputStream().use { output -> sftp.get(remotePath, output) }
-                    ok = true
+                    val remoteSize = sftp.lstat(remotePath).size
+                    if (partialFile.exists() && partialFile.length() > remoteSize) partialFile.delete()
+                    // JSch RESUME appends from the existing local partial-file length.
+                    sftp.get(remotePath, partialFile.absolutePath, null, ChannelSftp.RESUME)
+                    if (partialFile.length() != remoteSize) {
+                        error("incomplete SFTP download: ${partialFile.length()} / $remoteSize bytes")
+                    }
+                    try {
+                        Files.move(partialFile.toPath(), localFile.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                    } catch (_: Exception) {
+                        Files.move(partialFile.toPath(), localFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    }
                     buildJsonObject {
                         put("success", true)
                         put("local_path", localFile.absolutePath)
                         put("bytes", localFile.length())
+                        put("resumed_from_bytes", (partialFile.length()).coerceAtMost(remoteSize))
                     }
                 } catch (e: Throwable) {
-                    buildJsonObject { put("error", "sftp get failed: ${e.message ?: "unknown"}") }
+                    buildJsonObject { put("error", "sftp resumable get failed: ${e.message ?: "unknown"}") }
                 } finally {
-                    // Delete partial files left by a failed get. Otherwise the user is left
-                    // with a half-written file that LOOKS like a successful download —
-                    // misleading and (for binaries) dangerous to execute.
-                    if (!ok) try { if (localFile.exists()) localFile.delete() } catch (_: Throwable) {}
+                    // Keep the partial file after interruption so the next attempt can resume.
                     try { sftp.disconnect() } catch (_: Throwable) {}
                 }
             }
