@@ -82,8 +82,10 @@ fun WebViewPage(url: String, content: String) {
             TopAppBar(
                 title = {
                     Text(
-                        text = state.pageTitle?.takeIf { it.isNotEmpty() } ?: state.currentUrl
-                        ?: "",
+                        text = state.lastError?.let { "加载失败：$it" }
+                            ?: state.pageTitle?.takeIf { it.isNotEmpty() }
+                            ?: state.currentUrl
+                            ?: "",
                         maxLines = 1,
                         style = MaterialTheme.typography.titleSmall
                     )
