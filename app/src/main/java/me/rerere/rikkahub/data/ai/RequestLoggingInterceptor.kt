@@ -11,6 +11,11 @@ import me.rerere.common.android.Logging
 import okhttp3.Interceptor
 import okhttp3.Response
 import okio.Buffer
+import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 class RequestLoggingInterceptor : Interceptor {
     companion object {
@@ -45,6 +50,7 @@ class RequestLoggingInterceptor : Interceptor {
             response = chain.proceed(request)
         } catch (e: Exception) {
             error = e.message
+            DiagnosticRecorder.record("network", classifyNetworkFailure(e))
             Logging.logRequest(
                 LogEntry.RequestLog(
                     tag = "HTTP",
@@ -60,6 +66,16 @@ class RequestLoggingInterceptor : Interceptor {
 
         val durationMs = System.currentTimeMillis() - startTime
         val responseHeaders = response.headers.toMap()
+        if (response.code !in 200..299) {
+            val event = when (response.code) {
+                401, 403 -> "http_authentication_failed"
+                408 -> "http_timeout"
+                429 -> "http_rate_limited"
+                in 500..599 -> "http_server_error"
+                else -> "http_request_failed"
+            }
+            DiagnosticRecorder.record("http", event, httpCode = response.code, durationMs = durationMs)
+        }
 
         // Only log response body for error responses (non-2xx)
         // Successful SSE streaming responses are not logged to avoid huge log entries
@@ -90,6 +106,18 @@ class RequestLoggingInterceptor : Interceptor {
         )
 
         return response
+    }
+
+    private fun classifyNetworkFailure(error: Throwable): String {
+        val causes = generateSequence(error) { it.cause }.take(8).toList()
+        return when {
+            causes.any { it is UnknownHostException } -> "dns_resolution_failed"
+            causes.any { it is SSLException } -> "tls_handshake_failed"
+            causes.any { it is SocketTimeoutException } -> "network_timeout"
+            causes.any { it is ConnectException } -> "connection_refused_or_unreachable"
+            causes.any { it is IOException } -> "network_io_failed"
+            else -> "request_failed"
+        }
     }
 
     private val SENSITIVE_HEADERS = setOf(
