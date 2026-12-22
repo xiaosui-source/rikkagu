@@ -20,7 +20,6 @@ import org.jsoup.Jsoup
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.File
-import java.nio.charset.Charset
 import java.util.zip.ZipFile
 
 /**
@@ -95,12 +94,11 @@ object DocumentAsPromptTransformer : InputMessageTransformer {
     }
 
     private fun materialize(context: android.content.Context, uri: Uri, name: String): File? = runCatching {
-        if (uri.scheme == "file") return@runCatching File(requireNotNull(uri.path))
+        
         val suffix = name.substringAfterLast('.', "bin").take(12).let { ".$it" }
         val target = File.createTempFile("attachment_", suffix, context.cacheDir)
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            target.outputStream().use { output -> input.copyTo(output) }
-        } ?: return@runCatching null
+        val input = if (uri.scheme == "file") File(requireNotNull(uri.path)).inputStream() else context.contentResolver.openInputStream(uri)
+        input?.use { source -> target.outputStream().use { output -> source.copyTo(output) } } ?: return@runCatching null
         target
     }.getOrNull()
 
@@ -114,13 +112,24 @@ object DocumentAsPromptTransformer : InputMessageTransformer {
                 "cpp", "hpp", "cs", "php", "sh", "bash", "zsh", "bat", "ps1", " gradle",
                 "properties", "env", "diff", "patch", "tex", "bib", "srt", "vtt", "ass", "lrc"
             )) return true
-        val sample = file.inputStream().use { it.readNBytes(4096) }
+        val sample = file.inputStream().use { it.readBounded(4096) }
         return sample.isNotEmpty() && sample.none { it == 0.toByte() } &&
             sample.count { (it.toInt() and 0xff) < 9 || ((it.toInt() and 0xff) in 14..31) } < sample.size / 20
     }
 
+    private fun java.io.InputStream.readBounded(limit: Int): ByteArray {
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        while (output.size() < limit) {
+            val count = read(buffer, 0, minOf(buffer.size, limit - output.size()))
+            if (count <= 0) break
+            output.write(buffer, 0, count)
+        }
+        return output.toByteArray()
+    }
+
     private fun decodeText(file: File): String {
-        val bytes = file.inputStream().use { it.readNBytes(MAX_ENTRY_BYTES) }
+        val bytes = file.inputStream().use { it.readBounded(MAX_ENTRY_BYTES) }
         val charset = when {
             bytes.size >= 3 && bytes[0] == 0xEF.toByte() && bytes[1] == 0xBB.toByte() -> Charsets.UTF_8
             bytes.size >= 2 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte() -> Charsets.UTF_16LE
