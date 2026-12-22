@@ -908,7 +908,6 @@ internal val DEFAULT_ASSISTANTS = listOf(
             LocalToolOption.JavascriptEngine,
             LocalToolOption.ListZipContents,
             LocalToolOption.AskUser,
-            LocalToolOption.CheckTokenUsage,
             LocalToolOption.AllowSkipReply,
         )
     ),
