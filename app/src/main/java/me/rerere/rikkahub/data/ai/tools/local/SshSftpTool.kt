@@ -139,7 +139,7 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                         if (destinationExists) runCatching { sftp.rename(backup, remotePath) }
                         throw renameError
                     }
-                    DiagnosticRecorder.record("transfer", "sftp_upload_completed", durationMs = 0)
+                    DiagnosticRecorder.record("transfer", "sftp_upload_completed")
                     buildJsonObject {
                         put("success", true)
                         put("remote_path", remotePath)
