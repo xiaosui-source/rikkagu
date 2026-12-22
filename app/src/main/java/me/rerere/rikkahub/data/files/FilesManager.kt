@@ -40,6 +40,8 @@ class FilesManager(
 ) {
     companion object {
         private const val TAG = "FilesManager"
+        private const val MAX_ZIP_ENTRY_BYTES = 64L * 1024 * 1024
+        private const val MAX_ZIP_TOTAL_BYTES = 256L * 1024 * 1024
     }
 
     suspend fun saveManagedFromUri(
@@ -481,6 +483,7 @@ class FilesManager(
         val documents = mutableListOf<UIMessagePart.Document>()
         val images = mutableListOf<Uri>()
         val skippedFiles = mutableListOf<String>()
+        var totalExtractedBytes = 0L
 
         val dir = context.filesDir.resolve(FileFolders.UPLOAD)
         if (!dir.exists()) dir.mkdirs()
@@ -515,7 +518,15 @@ class FilesManager(
                         ext in IMAGE_EXTENSIONS -> {
                             val savedName = buildUuidFileName(displayName = fileName, mimeType = "image/$ext")
                             val file = dir.resolve(savedName)
-                            file.outputStream().use { output -> zis.copyTo(output) }
+                            val remaining = (MAX_ZIP_TOTAL_BYTES - totalExtractedBytes).coerceAtLeast(0)
+                            val copied = copyZipEntryBounded(zis, file, minOf(MAX_ZIP_ENTRY_BYTES, remaining))
+                            if (!copied) {
+                                skippedFiles.add(fileName)
+                                zis.closeEntry()
+                                entry = zis.nextEntry
+                                continue
+                            }
+                            totalExtractedBytes += file.length()
                             trackManagedFile(
                                 folder = FileFolders.UPLOAD,
                                 file = file,
@@ -529,7 +540,15 @@ class FilesManager(
                             val mime = FileUtils.guessMimeTypeFromExtension(ext)
                             val savedName = buildUuidFileName(displayName = fileName, mimeType = mime)
                             val file = dir.resolve(savedName)
-                            file.outputStream().use { output -> zis.copyTo(output) }
+                            val remaining = (MAX_ZIP_TOTAL_BYTES - totalExtractedBytes).coerceAtLeast(0)
+                            val copied = copyZipEntryBounded(zis, file, minOf(MAX_ZIP_ENTRY_BYTES, remaining))
+                            if (!copied) {
+                                skippedFiles.add(fileName)
+                                zis.closeEntry()
+                                entry = zis.nextEntry
+                                continue
+                            }
+                            totalExtractedBytes += file.length()
                             trackManagedFile(
                                 folder = FileFolders.UPLOAD,
                                 file = file,
@@ -551,7 +570,15 @@ class FilesManager(
                             val mime = FileUtils.guessMimeTypeFromExtension(ext)
                             val savedName = buildUuidFileName(displayName = fileName, mimeType = mime)
                             val file = dir.resolve(savedName)
-                            file.outputStream().use { output -> zis.copyTo(output) }
+                            val remaining = (MAX_ZIP_TOTAL_BYTES - totalExtractedBytes).coerceAtLeast(0)
+                            val copied = copyZipEntryBounded(zis, file, minOf(MAX_ZIP_ENTRY_BYTES, remaining))
+                            if (!copied) {
+                                skippedFiles.add(fileName)
+                                zis.closeEntry()
+                                entry = zis.nextEntry
+                                continue
+                            }
+                            totalExtractedBytes += file.length()
                             trackManagedFile(
                                 folder = FileFolders.UPLOAD,
                                 file = file,
@@ -624,6 +651,34 @@ class FilesManager(
         }
 
         return ZipExtractResult(documents = documents, images = images)
+    }
+
+    /**
+     * Stream a ZIP entry to disk with per-entry and total extraction limits.
+     * Returns false and removes the partial file if the limit is exceeded.
+     */
+    private fun copyZipEntryBounded(input: java.io.InputStream, target: File, maxBytes: Long): Boolean {
+        if (maxBytes <= 0L) return false
+        var copied = 0L
+        val buffer = ByteArray(16 * 1024)
+        return try {
+            target.outputStream().buffered().use { output ->
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    copied += read
+                    if (copied > maxBytes) {
+                        target.delete()
+                        return false
+                    }
+                    output.write(buffer, 0, read)
+                }
+            }
+            true
+        } catch (error: Throwable) {
+            target.delete()
+            throw error
+        }
     }
 
     private fun String.isValidUtf8Text(): Boolean {
