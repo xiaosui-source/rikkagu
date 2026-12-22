@@ -11,6 +11,8 @@ import android.util.Log
 import com.jcraft.jsch.ChannelSftp
 import com.jcraft.jsch.Session
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -30,6 +32,15 @@ import java.nio.file.StandardCopyOption
 import java.util.concurrent.atomic.AtomicReference
 
 private const val TAG_SFTP = "SshSftpTool"
+
+// Bounded striped locks prevent concurrent operations from corrupting the same remote
+// destination/partial file without retaining an unbounded map of arbitrary paths.
+private val transferLocks = Array(64) { Mutex() }
+
+private suspend fun <T> withTransferLock(key: String, block: suspend () -> T): T {
+    val index = (key.hashCode() and Int.MAX_VALUE) % transferLocks.size
+    return transferLocks[index].withLock { block() }
+}
 
 private fun openSftp(session: Session): ChannelSftp {
     val channel = session.openChannel("sftp") as ChannelSftp
@@ -115,7 +126,8 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
             ))
         }
         val payload = runCancellableSshOp(timeoutSec * 1000L) { sessionRef ->
-            withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
+            withTransferLock("$name:$remotePath") {
+                withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
                 val sftp = openSftp(session)
                 val uploadPart = "$remotePath.lingxi-${localFile.length()}-${localFile.lastModified()}.part"
                 try {
@@ -154,6 +166,7 @@ fun sshUploadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                 } finally {
                     try { sftp.disconnect() } catch (_: Throwable) {}
                 }
+                }
             }
         }
         listOf(UIMessagePart.Text(payload.toString()))
@@ -190,7 +203,8 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
         // Ensure the local parent directory exists.
         try { localFile.parentFile?.mkdirs() } catch (_: Throwable) {}
         val payload = runCancellableSshOp(timeoutSec * 1000L) { sessionRef ->
-            withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
+            withTransferLock("$name:$remotePath") {
+                withSavedHostSession(context, repo, name, timeoutSec * 1000, sessionRef) { session ->
                 val sftp = openSftp(session)
                 val partialFile = File(localFile.parentFile ?: context.cacheDir, localFile.name + ".lingxi-${remotePath.hashCode()}.part")
                 val partialMetadata = File(partialFile.parentFile, partialFile.name + ".meta")
@@ -226,6 +240,7 @@ fun sshDownloadTool(context: Context, repo: SshHostRepository): Tool = Tool(
                 } finally {
                     // Keep the partial file after interruption so the next attempt can resume.
                     try { sftp.disconnect() } catch (_: Throwable) {}
+                }
                 }
             }
         }
