@@ -59,6 +59,7 @@ object DiagnosticRecorder {
         runCatching { File(context.filesDir, DIRECTORY).deleteRecursively() }
     }
 
+    @Synchronized
     fun export(context: Context, destination: Uri) {
         val app = context.applicationContext
         val dir = File(app.filesDir, DIRECTORY)
