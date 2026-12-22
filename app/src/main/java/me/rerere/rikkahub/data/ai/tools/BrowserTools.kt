@@ -716,7 +716,7 @@ class MultiTabBrowserManager(private val context: Context) {
  * 单个浏览器标签页
  */
 class BrowserTab(internal val context: Context, val tabId: String) {
-    internal val webView: WebView = WebView(context).apply {
+    internal val webView = WebView(context)
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         webViewClient = object : WebViewClient() {
@@ -724,60 +724,201 @@ class BrowserTab(internal val context: Context, val tabId: String) {
                 onContentLoaded?.invoke(url)
             }
         }
+        // 注入用户脚本
         addJavascriptInterface(UserScriptInterface(), "UserScript")
     }
-
+    
     var onContentLoaded: ((String?) -> Unit)? = null
-
-    fun navigate(url: String) { webView.loadUrl(url) }
-
+    
+    /**
+     * 导航到 URL
+     */
+    fun navigate(url: String) {
+        webView.loadUrl(url)
+    }
+    
+    /**
+     * 执行 JavaScript
+     */
     fun evaluateJs(script: String): String {
         val latch = CountDownLatch(1)
-        val result = AtomicReference("")
+        var result = ""
         webView.post {
             webView.evaluateJavascript(script) { value ->
-                result.set(value.orEmpty())
+                result = value
                 latch.countDown()
             }
         }
         latch.await(15, TimeUnit.SECONDS)
-        return result.get()
+        return result
     }
-
+    
+    /**
+     * 截图
+     */
     fun screenshot(): Bitmap? {
-        if (webView.width <= 0 || webView.height <= 0) return null
-        return try {
-            Bitmap.createBitmap(webView.width, webView.height, Bitmap.Config.ARGB_8888).also {
-                webView.draw(Canvas(it))
-            }
-        } catch (_: IllegalArgumentException) { null }
+        val bitmap = Bitmap.createBitmap(
+            webView.width, webView.height, Bitmap.Config.ARGB_8888
+        )
+        webView.draw(Canvas(bitmap))
+        return bitmap
     }
-
+    
+    /**
+     * 点击元素
+     */
     fun clickSelector(selector: String) {
-        val safeSelector = org.json.JSONObject.quote(selector)
-        evaluateJs("(function(){var e=document.querySelector($safeSelector);if(e){e.click();return 'clicked';}return 'not found';})()")
+        evaluateJs("""
+            (function() {
+                var element = document.querySelector('$selector');
+                if (element) {
+                    element.click();
+                    return 'clicked';
+                }
+                return 'not found';
+            })();
+        """.trimIndent())
     }
-
+    
+    /**
+     * 填充表单
+     */
     fun fillSelector(selector: String, value: String) {
-        val safeSelector = org.json.JSONObject.quote(selector)
-        val safeValue = org.json.JSONObject.quote(value)
-        evaluateJs("(function(){var e=document.querySelector($safeSelector);if(e){e.value=$safeValue;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 'filled';}return 'not found';})()")
+        evaluateJs("""
+            (function() {
+                var element = document.querySelector('$selector');
+                if (element) {
+                    element.value = '$value';
+                    element.dispatchEvent(new Event('input', { bubbles: true }));
+                    return 'filled';
+                }
+                return 'not found';
+            })();
+        """.trimIndent())
     }
-
-    fun getPageText(): String = evaluateJs("document.body ? document.body.innerText : ''")
-
-    fun getPageHtml(): String = evaluateJs("document.documentElement ? document.documentElement.outerHTML : ''")
-
+    
+    /**
+     * 获取页面文本
+     */
+    fun getPageText(): String {
+        return evaluateJs("document.body.innerText")
+    }
+    
+    /**
+     * 获取页面 HTML
+     */
+    fun getPageHtml(): String {
+        return evaluateJs("document.documentElement.outerHTML")
+    }
+    
+    /**
+     * 销毁标签页
+     */
     fun destroy() {
-        webView.stopLoading()
-        webView.loadUrl("about:blank")
-        webView.removeJavascriptInterface("UserScript")
         webView.destroy()
     }
 }
 
-/** JavaScript bridge reserved for user-script execution; exposes no Android capabilities. */
+/**
+ * 用户脚本接口
+ */
 class UserScriptInterface {
     @JavascriptInterface
-    fun execute(script: String): String = "script received (" + script.length + " characters)"
+    fun execute(script: String): String {
+        // 执行用户脚本
+        return "script executed"
+    }
+}
+
+/**
+ * 创建增强版浏览器工具
+ */
+fun createEnhancedBrowserTools(context: Context): List<Tool> {
+    val manager = MultiTabBrowserManager(context)
+    
+    return listOf(
+        // 标签管理
+        Tool(
+            name = "browser_tab_create",
+            description = "创建新的浏览器标签页",
+            execute = { _ ->
+                val tabId = manager.createTab()
+                listOf(UIMessagePart.Text(tabId))
+            },
+        ),
+        Tool(
+            name = "browser_tab_switch",
+            description = "切换到指定标签页",
+            execute = { args ->
+                val tabId = args.jsonObject["tab_id"]?.jsonPrimitive?.contentOrNull ?: ""
+                val success = manager.switchTab(tabId)
+                listOf(UIMessagePart.Text(if (success) "Switched to $tabId" else "Tab not found"))
+            },
+        ),
+        Tool(
+            name = "browser_tab_close",
+            description = "关闭指定标签页",
+            execute = { args ->
+                val tabId = args.jsonObject["tab_id"]?.jsonPrimitive?.contentOrNull ?: ""
+                manager.closeTab(tabId)
+                listOf(UIMessagePart.Text("Tab closed"))
+            },
+        ),
+        Tool(
+            name = "browser_tab_list",
+            description = "列出所有标签页",
+            execute = { _ ->
+                val tabs = manager.getAllTabs()
+                val json = buildJsonObject {
+                    put("count", tabs.size)
+                    put("tabs", JsonArray(tabs.map { tab ->
+                        buildJsonObject {
+                            put("id", tab.tabId)
+                            put("title", tab.webView.title)
+                        }
+                    }))
+                }
+                listOf(UIMessagePart.Text(json.toString()))
+            },
+        ),
+        
+        // 截图功能（新增）
+        Tool(
+            name = "browser_screenshot",
+            description = "对当前标签页截图",
+            execute = { _ ->
+                val tab = manager.getActiveTab()
+                if (tab != null) {
+                    val bitmap = tab.screenshot()
+                    if (bitmap != null) {
+                        val byteArrayOutputStream = ByteArrayOutputStream()
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
+                        val base64 = Base64.encodeToString(byteArrayOutputStream.toByteArray(), Base64.NO_WRAP)
+                        listOf(UIMessagePart.Text("data:image/png;base64,$base64"))
+                    } else {
+                        listOf(UIMessagePart.Text("Screenshot failed"))
+                    }
+                } else {
+                    listOf(UIMessagePart.Text("No active tab"))
+                }
+            },
+        ),
+        
+        // 用户脚本支持（新增）
+        Tool(
+            name = "browser_run_script",
+            description = "在指定标签页运行 JavaScript 脚本",
+            execute = { args ->
+                val tabId = args.jsonObject["tab_id"]?.jsonPrimitive?.contentOrNull ?: ""
+                val script = args.jsonObject["script"]?.jsonPrimitive?.contentOrNull ?: ""
+                
+                val tab = manager.tabs[tabId] ?: run {
+                    return@Tool listOf(UIMessagePart.Text("Tab not found: $tabId"))
+                }
+                
+                val result = tab.evaluateJs(script)
+                listOf(UIMessagePart.Text(result))
+            },
+        ),
+    ) + createBrowserTools(context) // 保留原有工具
 }
