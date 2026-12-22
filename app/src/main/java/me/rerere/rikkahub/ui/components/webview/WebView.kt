@@ -15,6 +15,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceError
+import android.webkit.SslErrorHandler
+import me.rerere.rikkahub.utils.DiagnosticRecorder
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
@@ -30,6 +34,52 @@ import androidx.compose.ui.viewinterop.AndroidView
 
 private const val TAG = "WebView"
 
+private const val WEB_COMPATIBILITY_SCRIPT = """
+(function () {
+  try {
+    if (typeof Promise !== 'undefined' && typeof Promise.withResolvers !== 'function') {
+      Promise.withResolvers = function () {
+        var resolve, reject;
+        var promise = new Promise(function (res, rej) { resolve = res; reject = rej; });
+        return { promise: promise, resolve: resolve, reject: reject };
+      };
+    }
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.any !== 'function' &&
+        typeof AbortController !== 'undefined') {
+      AbortSignal.any = function (signals) {
+        var controller = new AbortController();
+        var list = Array.prototype.slice.call(signals || []);
+        var listeners = [];
+        function cleanup() {
+          listeners.forEach(function (item) {
+            try { item.signal.removeEventListener('abort', item.listener); } catch (_) {}
+          });
+          listeners = [];
+        }
+        function abortFrom(signal) {
+          if (!controller.signal.aborted) {
+            controller.abort(signal.reason);
+            cleanup();
+          }
+        }
+        for (var i = 0; i < list.length; i++) {
+          var signal = list[i];
+          if (!signal) continue;
+          if (signal.aborted) {
+            abortFrom(signal);
+            break;
+          }
+          var listener = function (event) { abortFrom(event.target); };
+          signal.addEventListener('abort', listener, { once: true });
+          listeners.push({ signal: signal, listener: listener });
+        }
+        return controller.signal;
+      };
+    }
+  } catch (_) {}
+})();
+"""
+
 internal class MyWebChromeClient(private val state: WebViewState) : WebChromeClient() {
     override fun onProgressChanged(view: WebView?, newProgress: Int) {
         state.loadingProgress = newProgress / 100f
@@ -42,11 +92,15 @@ internal class MyWebChromeClient(private val state: WebViewState) : WebChromeCli
 
     override fun onConsoleMessage(consoleMessage: ConsoleMessage): Boolean {
         state.pushConsoleMessage(consoleMessage)
-        if (consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR || consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.WARNING) {
-            Log.e(
-                TAG,
-                "onConsoleMessage:  ${consoleMessage.message()}  ${consoleMessage.lineNumber()}  ${consoleMessage.sourceId()}"
+        if (consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR ||
+            consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.WARNING
+        ) {
+            // Avoid logging console text/source URLs: plugin pages may contain user data or tokens.
+            DiagnosticRecorder.record(
+                "webview",
+                if (consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR) "console_error" else "console_warning",
             )
+            Log.w(TAG, "WebView console ${consoleMessage.messageLevel()} at line ${consoleMessage.lineNumber()}")
         }
         return super.onConsoleMessage(consoleMessage);
     }
@@ -56,6 +110,7 @@ internal class MyWebViewClient(private val state: WebViewState) : WebViewClient(
     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
         super.onPageStarted(view, url, favicon)
         state.isLoading = true
+        state.lastError = null
         state.currentUrl = url // Update current URL
     }
 
@@ -66,6 +121,56 @@ internal class MyWebViewClient(private val state: WebViewState) : WebViewClient(
         state.pageTitle = view?.title // Update title
         state.canGoBack = view?.canGoBack() == true
         state.canGoForward = view?.canGoForward() == true
+        view?.evaluateJavascript(WEB_COMPATIBILITY_SCRIPT, null)
+    }
+
+    override fun onReceivedError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        error: WebResourceError?,
+    ) {
+        super.onReceivedError(view, request, error)
+        if (request?.isForMainFrame != true) return
+        val code = error?.errorCode ?: 0
+        val event = when (code) {
+            -2 -> "webview_host_lookup_failed"
+            -6 -> "webview_connection_failed"
+            -8 -> "webview_timeout"
+            -11 -> "webview_ssl_handshake_failed"
+            else -> "webview_load_failed"
+        }
+        state.lastError = event
+        state.isLoading = false
+        state.loadingProgress = 0f
+        DiagnosticRecorder.record("webview", event, httpCode = code)
+    }
+
+    override fun onReceivedHttpError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        errorResponse: android.webkit.WebResourceResponse?,
+    ) {
+        super.onReceivedHttpError(view, request, errorResponse)
+        if (request?.isForMainFrame != true) return
+        val status = errorResponse?.statusCode ?: 0
+        state.lastError = "webview_http_error_$status"
+        DiagnosticRecorder.record("webview", "webview_http_error", httpCode = status)
+    }
+
+    override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: android.net.http.SslError?) {
+        // Never bypass certificate errors; cancel and record a content-free diagnostic event.
+        handler?.cancel()
+        state.lastError = "webview_ssl_certificate_error"
+        state.isLoading = false
+        DiagnosticRecorder.record("webview", "webview_ssl_certificate_error")
+    }
+
+    override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+        state.lastError = "webview_renderer_gone"
+        state.isLoading = false
+        state.loadingProgress = 0f
+        DiagnosticRecorder.record("webview", "webview_renderer_gone")
+        return true
     }
 }
 
@@ -233,6 +338,8 @@ class WebViewState(
     var pageTitle: String? by mutableStateOf(null)
         internal set
     var currentUrl: String? by mutableStateOf(null)
+        internal set
+    var lastError: String? by mutableStateOf(null)
         internal set
 
     // --- Navigation State ---
