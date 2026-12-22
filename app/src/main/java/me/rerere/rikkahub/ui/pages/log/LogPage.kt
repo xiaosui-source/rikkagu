@@ -96,6 +96,7 @@ fun LogPage() {
                     IconButton(
                         onClick = {
                             Logging.clear()
+                            DiagnosticRecorder.clear()
                             logs = Logging.getRecentLogs()
                         }
                     ) {
