@@ -522,9 +522,10 @@ class FilesManager(
                             val copied = copyZipEntryBounded(zis, file, minOf(MAX_ZIP_ENTRY_BYTES, remaining))
                             if (!copied) {
                                 skippedFiles.add(fileName)
-                                zis.closeEntry()
-                                entry = zis.nextEntry
-                                continue
+                                // Stop at the first over-limit entry. closeEntry() would drain and
+                                // decompress the rest of a potential ZIP bomb.
+                                zis.close()
+                                break
                             }
                             totalExtractedBytes += file.length()
                             trackManagedFile(
@@ -544,9 +545,10 @@ class FilesManager(
                             val copied = copyZipEntryBounded(zis, file, minOf(MAX_ZIP_ENTRY_BYTES, remaining))
                             if (!copied) {
                                 skippedFiles.add(fileName)
-                                zis.closeEntry()
-                                entry = zis.nextEntry
-                                continue
+                                // Stop at the first over-limit entry. closeEntry() would drain and
+                                // decompress the rest of a potential ZIP bomb.
+                                zis.close()
+                                break
                             }
                             totalExtractedBytes += file.length()
                             trackManagedFile(
@@ -574,9 +576,10 @@ class FilesManager(
                             val copied = copyZipEntryBounded(zis, file, minOf(MAX_ZIP_ENTRY_BYTES, remaining))
                             if (!copied) {
                                 skippedFiles.add(fileName)
-                                zis.closeEntry()
-                                entry = zis.nextEntry
-                                continue
+                                // Stop at the first over-limit entry. closeEntry() would drain and
+                                // decompress the rest of a potential ZIP bomb.
+                                zis.close()
+                                break
                             }
                             totalExtractedBytes += file.length()
                             trackManagedFile(
