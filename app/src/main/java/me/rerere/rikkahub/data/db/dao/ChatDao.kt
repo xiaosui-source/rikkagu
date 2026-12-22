@@ -5,9 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-me.rerere.rikkahub.data.model.ChatEntity
-me.rerere.rikkahub.data.model.CharacterCardChatStats
-me.rerere.rikkahub.data.model.CharacterGroupChatStats
+import me.rerere.rikkahub.data.model.ChatEntity
+import me.rerere.rikkahub.data.model.CharacterCardChatStats
+import me.rerere.rikkahub.data.model.CharacterGroupChatStats
 import kotlinx.coroutines.flow.Flow
 
 /** 聊天DAO接口，定义对聊天表的数据访问方法 */

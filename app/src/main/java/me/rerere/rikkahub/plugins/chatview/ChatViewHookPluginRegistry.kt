@@ -1,7 +1,7 @@
 package me.rerere.rikkahub.plugins.chatview
 
 import android.content.Context
-android.util.Log
+import android.util.Log
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

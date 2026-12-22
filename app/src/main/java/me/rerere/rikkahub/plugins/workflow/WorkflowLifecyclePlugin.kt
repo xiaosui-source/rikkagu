@@ -1,12 +1,12 @@
 package me.rerere.rikkahub.plugins.workflow
 
-me.rerere.rikkahub.data.repository.WorkflowRepository
-me.rerere.OperitPlugin
-me.rerere.lifecycle.AppLifecycleEvent
-me.rerere.lifecycle.AppLifecycleHookParams
-me.rerere.lifecycle.AppLifecycleHookPlugin
-me.rerere.lifecycle.AppLifecycleHookPluginRegistry
-android.util.Log
+import me.rerere.rikkahub.data.repository.WorkflowRepository
+import me.rerere.OperitPlugin
+import me.rerere.lifecycle.AppLifecycleEvent
+import me.rerere.lifecycle.AppLifecycleHookParams
+import me.rerere.lifecycle.AppLifecycleHookPlugin
+import me.rerere.lifecycle.AppLifecycleHookPluginRegistry
+import android.util.Log
 
 private object WorkflowAppLifecycleHookPlugin : AppLifecycleHookPlugin {
     private const val TAG = "WorkflowLifecyclePlugin"

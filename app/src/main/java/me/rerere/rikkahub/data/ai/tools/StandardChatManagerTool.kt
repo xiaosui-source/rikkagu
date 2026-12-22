@@ -7,37 +7,37 @@ import android.content.ServiceConnection
 import android.os.Build
 import android.os.IBinder
 import me.rerere.R
-me.rerere.chat.ChatRuntimeHolder
-me.rerere.chat.ChatRuntimeSlot
-android.util.Log
-me.rerere.ChatMarkupRegex
-me.rerere.WaifuMessageProcessor
-me.rerere.stream.SharedStream
-me.rerere.rikkahub.tools.AgentStatusResultData
-me.rerere.rikkahub.tools.ChatCreationResultData
-me.rerere.rikkahub.tools.ChatFindResultData
-me.rerere.rikkahub.tools.ChatListResultData
-me.rerere.rikkahub.tools.ChatMessagesResultData
-me.rerere.rikkahub.tools.CharacterCardListResultData
-me.rerere.rikkahub.tools.ChatServiceStartResultData
-me.rerere.rikkahub.tools.ChatSwitchResultData
-me.rerere.rikkahub.tools.ChatTitleUpdateResultData
-me.rerere.rikkahub.tools.ChatDeleteResultData
-me.rerere.rikkahub.tools.MessageSendResultData
-me.rerere.rikkahub.tools.MessageSendStreamEventData
-me.rerere.rikkahub.tools.StringResultData
-me.rerere.rikkahub.data.model.ChatHistory
-me.rerere.rikkahub.data.model.AITool
-me.rerere.rikkahub.data.model.ChatTurnOptions
-me.rerere.rikkahub.data.model.InputProcessingState
-me.rerere.rikkahub.data.model.PromptFunctionType
-me.rerere.rikkahub.data.model.ToolResult
-me.rerere.rikkahub.data.preferences.CharacterCardManager
-me.rerere.rikkahub.data.preferences.WaifuPreferences
-me.rerere.rikkahub.data.repository.ChatHistoryManager
-me.rerere.ChatServiceCore
-me.rerere.FloatingChatService
-me.rerere.floating.FloatingMode
+import me.rerere.chat.ChatRuntimeHolder
+import me.rerere.chat.ChatRuntimeSlot
+import android.util.Log
+import me.rerere.ChatMarkupRegex
+import me.rerere.WaifuMessageProcessor
+import me.rerere.stream.SharedStream
+import me.rerere.rikkahub.tools.AgentStatusResultData
+import me.rerere.rikkahub.tools.ChatCreationResultData
+import me.rerere.rikkahub.tools.ChatFindResultData
+import me.rerere.rikkahub.tools.ChatListResultData
+import me.rerere.rikkahub.tools.ChatMessagesResultData
+import me.rerere.rikkahub.tools.CharacterCardListResultData
+import me.rerere.rikkahub.tools.ChatServiceStartResultData
+import me.rerere.rikkahub.tools.ChatSwitchResultData
+import me.rerere.rikkahub.tools.ChatTitleUpdateResultData
+import me.rerere.rikkahub.tools.ChatDeleteResultData
+import me.rerere.rikkahub.tools.MessageSendResultData
+import me.rerere.rikkahub.tools.MessageSendStreamEventData
+import me.rerere.rikkahub.tools.StringResultData
+import me.rerere.rikkahub.data.model.ChatHistory
+import me.rerere.rikkahub.data.model.AITool
+import me.rerere.rikkahub.data.model.ChatTurnOptions
+import me.rerere.rikkahub.data.model.InputProcessingState
+import me.rerere.rikkahub.data.model.PromptFunctionType
+import me.rerere.rikkahub.data.model.ToolResult
+import me.rerere.rikkahub.data.preferences.CharacterCardManager
+import me.rerere.rikkahub.data.preferences.WaifuPreferences
+import me.rerere.rikkahub.data.repository.ChatHistoryManager
+import me.rerere.ChatServiceCore
+import me.rerere.FloatingChatService
+import me.rerere.floating.FloatingMode
 import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async

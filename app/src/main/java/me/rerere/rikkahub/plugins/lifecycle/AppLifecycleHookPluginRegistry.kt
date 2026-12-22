@@ -6,19 +6,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-android.util.Log
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_CREATE
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_DESTROY
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_PAUSE
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_RESUME
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_START
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_STOP
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_BACKGROUND
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_CREATE
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_FOREGROUND
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_LOW_MEMORY
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_TERMINATE
-me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_TRIM_MEMORY
+import android.util.Log
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_CREATE
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_DESTROY
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_PAUSE
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_RESUME
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_START
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_ACTIVITY_ON_STOP
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_BACKGROUND
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_CREATE
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_FOREGROUND
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_LOW_MEMORY
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_TERMINATE
+import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_APPLICATION_ON_TRIM_MEMORY
 
 enum class AppLifecycleEvent(val wireName: String) {
     APPLICATION_CREATE(TOOLPKG_EVENT_APPLICATION_ON_CREATE),

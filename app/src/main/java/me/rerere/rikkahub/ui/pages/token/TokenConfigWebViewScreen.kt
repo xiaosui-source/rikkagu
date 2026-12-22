@@ -1,6 +1,6 @@
 package me.rerere.rikkahub.ui.pages.token
 
-android.util.Log
+import android.util.Log
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -27,10 +27,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-me.rerere.components.CustomScaffold
-me.rerere.main.LocalTopBarActions
-me.rerere.main.components.LocalAppBarContentColor
-me.rerere.main.components.LocalIsCurrentScreen
+import me.rerere.components.CustomScaffold
+import me.rerere.main.LocalTopBarActions
+import me.rerere.main.components.LocalAppBarContentColor
+import me.rerere.main.components.LocalIsCurrentScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,11 +50,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import me.rerere.R
-me.rerere.features.token.components.UrlConfigDialog
-me.rerere.features.token.model.NavDestination
-me.rerere.features.token.model.getIconForIndex
-me.rerere.features.token.preferences.UrlConfigManager
-me.rerere.features.token.webview.WebViewConfig
+import me.rerere.features.token.components.UrlConfigDialog
+import me.rerere.features.token.model.NavDestination
+import me.rerere.features.token.model.getIconForIndex
+import me.rerere.features.token.preferences.UrlConfigManager
+import me.rerere.features.token.webview.WebViewConfig
 import kotlinx.coroutines.launch
 
 /** Token配置屏幕 */

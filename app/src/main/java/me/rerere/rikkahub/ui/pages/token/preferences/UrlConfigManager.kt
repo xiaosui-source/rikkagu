@@ -7,8 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import me.rerere.R
-me.rerere.features.token.model.TabConfig
-me.rerere.features.token.model.UrlConfig
+import me.rerere.features.token.model.TabConfig
+import me.rerere.features.token.model.UrlConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.decodeFromString

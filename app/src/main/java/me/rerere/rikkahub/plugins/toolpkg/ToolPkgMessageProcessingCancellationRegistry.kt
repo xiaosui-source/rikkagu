@@ -1,7 +1,7 @@
 package me.rerere.rikkahub.plugins.toolpkg
 
-me.rerere.rikkahub.chat.plugins.MessageProcessingController
-android.util.Log
+import me.rerere.rikkahub.chat.plugins.MessageProcessingController
+import android.util.Log
 import java.util.concurrent.ConcurrentHashMap
 
 object ToolPkgMessageProcessingCancellationRegistry {

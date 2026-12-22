@@ -1,6 +1,6 @@
 package me.rerere.rikkahub.data.ai.mcp.plugins
 
-android.util.Log
+import android.util.Log
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser

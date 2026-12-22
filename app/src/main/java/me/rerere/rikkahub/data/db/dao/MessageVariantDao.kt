@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-me.rerere.rikkahub.data.model.MessageVariantEntity
+import me.rerere.rikkahub.data.model.MessageVariantEntity
 
 @Dao
 interface MessageVariantDao {

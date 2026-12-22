@@ -3,7 +3,7 @@ package me.rerere.rikkahub.ui.pages.token.webview
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
-android.util.Log
+import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage

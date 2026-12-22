@@ -38,9 +38,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import me.rerere.R
-me.rerere.rikkahub.application.ActivityLifecycleManager
-me.rerere.rikkahub.tools.StringResultData
-me.rerere.rikkahub.tools.ToolExecutor
+import me.rerere.rikkahub.application.ActivityLifecycleManager
+import me.rerere.rikkahub.tools.StringResultData
+import me.rerere.rikkahub.tools.ToolExecutor
 me.rerere.rikkahub.tools.defaultTool.websession.browser.*
 me.rerere.rikkahub.tools.defaultTool.websession.userscript.UserscriptInstallSourceType
 me.rerere.rikkahub.tools.defaultTool.websession.userscript.runtime.WebSessionUserscriptManager

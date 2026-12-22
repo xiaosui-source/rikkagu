@@ -1,9 +1,9 @@
 package me.rerere.rikkahub.plugins.toolpkg
 
-me.rerere.rikkahub.application.OperitApplication
-me.rerere.rikkahub.tools.javascript.extractJsExecutionErrorMessage
-me.rerere.rikkahub.data.preferences.DisplayPreferencesManager
-android.util.Log
+import me.rerere.rikkahub.application.OperitApplication
+import me.rerere.rikkahub.tools.javascript.extractJsExecutionErrorMessage
+import me.rerere.rikkahub.data.preferences.DisplayPreferencesManager
+import android.util.Log
 import java.util.concurrent.TimeUnit
 
 /**

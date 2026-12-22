@@ -1,70 +1,70 @@
 package me.rerere.rikkahub.data.ai.tools
 
 import android.content.Context
-me.rerere.chat.EnhancedAIService
-me.rerere.chat.llmprovider.ModelConfigConnectionTester
-me.rerere.speech.SpeechServiceFactory
-me.rerere.voice.HttpTtsResponsePipelineStep
-me.rerere.voice.TtsException
-me.rerere.voice.VoiceServiceFactory
-me.rerere.rikkahub.tools.FunctionModelBindingResultData
-me.rerere.rikkahub.tools.FunctionModelConfigResultData
-me.rerere.rikkahub.tools.FunctionModelConfigsResultData
-me.rerere.rikkahub.tools.FunctionModelMappingResultItem
-me.rerere.rikkahub.tools.CharacterCardActivationResultData
-me.rerere.rikkahub.tools.CharacterCardCreateResultData
-me.rerere.rikkahub.tools.CharacterCardDeleteResultData
-me.rerere.rikkahub.tools.CharacterCardExportResultData
-me.rerere.rikkahub.tools.CharacterCardImportResultData
-me.rerere.rikkahub.tools.CharacterCardResultData
-me.rerere.rikkahub.tools.CharacterCardResultItem
-me.rerere.rikkahub.tools.CharacterCardToolAccessConfigResultItem
-me.rerere.rikkahub.tools.CharacterCardUpdateResultData
-me.rerere.rikkahub.tools.CharacterCardsResultData
-me.rerere.rikkahub.tools.EnvironmentVariableReadResultData
-me.rerere.rikkahub.tools.EnvironmentVariableWriteResultData
-me.rerere.rikkahub.tools.McpRestartLogPluginResultItem
-me.rerere.rikkahub.tools.McpRestartWithLogsResultData
-me.rerere.rikkahub.tools.ModelConfigConnectionTestItemResultData
-me.rerere.rikkahub.tools.ModelConfigConnectionTestResultData
-me.rerere.rikkahub.tools.ModelConfigCreateResultData
-me.rerere.rikkahub.tools.ModelConfigDeleteResultData
-me.rerere.rikkahub.tools.ModelConfigResultItem
-me.rerere.rikkahub.tools.ModelConfigUpdateResultData
-me.rerere.rikkahub.tools.ModelConfigsResultData
-me.rerere.rikkahub.tools.SandboxPackageResultItem
-me.rerere.rikkahub.tools.SandboxPackageUpdateResultData
-me.rerere.rikkahub.tools.SandboxPackagesResultData
-me.rerere.rikkahub.tools.SandboxScriptExecutionResultData
-me.rerere.rikkahub.tools.SpeechServicesConfigResultData
-me.rerere.rikkahub.tools.SpeechServicesTtsPlaybackTestResultData
-me.rerere.rikkahub.tools.SpeechServicesUpdateResultData
-me.rerere.rikkahub.tools.SpeechSttHttpConfigResultItem
-me.rerere.rikkahub.tools.SpeechTtsHttpConfigResultItem
-me.rerere.rikkahub.tools.SpeechTtsVitsPackageConfigResultItem
-me.rerere.rikkahub.tools.StringResultData
-me.rerere.rikkahub.tools.javascript.JsEngine
-me.rerere.rikkahub.tools.javascript.JsExecutionTraceRecorder
-me.rerere.rikkahub.tools.packTool.PackageManager
-me.rerere.rikkahub.data.model.AITool
-me.rerere.rikkahub.data.model.ApiProviderType
-me.rerere.rikkahub.data.model.CharacterCard
-me.rerere.rikkahub.data.model.CharacterCardChatModelBindingMode
-me.rerere.rikkahub.data.model.CharacterCardMemoryProfileBindingMode
-me.rerere.rikkahub.data.model.FunctionType
-me.rerere.rikkahub.data.model.ModelConfigData
-me.rerere.rikkahub.data.preferences.CharacterCardManager
-me.rerere.rikkahub.data.preferences.EnvPreferences
-me.rerere.rikkahub.data.model.ToolResult
-me.rerere.rikkahub.data.model.getModelByIndex
-me.rerere.rikkahub.data.model.getModelList
-me.rerere.rikkahub.data.model.getValidModelIndex
-me.rerere.rikkahub.data.preferences.FunctionalConfigManager
-me.rerere.rikkahub.data.preferences.FunctionConfigMapping
-me.rerere.rikkahub.data.preferences.ModelConfigManager
-me.rerere.rikkahub.data.preferences.SpeechServiceProfilesPreferences
-me.rerere.features.startup.screens.PluginLoadingStateRegistry
-me.rerere.features.startup.screens.PluginStatus
+import me.rerere.chat.EnhancedAIService
+import me.rerere.chat.llmprovider.ModelConfigConnectionTester
+import me.rerere.speech.SpeechServiceFactory
+import me.rerere.voice.HttpTtsResponsePipelineStep
+import me.rerere.voice.TtsException
+import me.rerere.voice.VoiceServiceFactory
+import me.rerere.rikkahub.tools.FunctionModelBindingResultData
+import me.rerere.rikkahub.tools.FunctionModelConfigResultData
+import me.rerere.rikkahub.tools.FunctionModelConfigsResultData
+import me.rerere.rikkahub.tools.FunctionModelMappingResultItem
+import me.rerere.rikkahub.tools.CharacterCardActivationResultData
+import me.rerere.rikkahub.tools.CharacterCardCreateResultData
+import me.rerere.rikkahub.tools.CharacterCardDeleteResultData
+import me.rerere.rikkahub.tools.CharacterCardExportResultData
+import me.rerere.rikkahub.tools.CharacterCardImportResultData
+import me.rerere.rikkahub.tools.CharacterCardResultData
+import me.rerere.rikkahub.tools.CharacterCardResultItem
+import me.rerere.rikkahub.tools.CharacterCardToolAccessConfigResultItem
+import me.rerere.rikkahub.tools.CharacterCardUpdateResultData
+import me.rerere.rikkahub.tools.CharacterCardsResultData
+import me.rerere.rikkahub.tools.EnvironmentVariableReadResultData
+import me.rerere.rikkahub.tools.EnvironmentVariableWriteResultData
+import me.rerere.rikkahub.tools.McpRestartLogPluginResultItem
+import me.rerere.rikkahub.tools.McpRestartWithLogsResultData
+import me.rerere.rikkahub.tools.ModelConfigConnectionTestItemResultData
+import me.rerere.rikkahub.tools.ModelConfigConnectionTestResultData
+import me.rerere.rikkahub.tools.ModelConfigCreateResultData
+import me.rerere.rikkahub.tools.ModelConfigDeleteResultData
+import me.rerere.rikkahub.tools.ModelConfigResultItem
+import me.rerere.rikkahub.tools.ModelConfigUpdateResultData
+import me.rerere.rikkahub.tools.ModelConfigsResultData
+import me.rerere.rikkahub.tools.SandboxPackageResultItem
+import me.rerere.rikkahub.tools.SandboxPackageUpdateResultData
+import me.rerere.rikkahub.tools.SandboxPackagesResultData
+import me.rerere.rikkahub.tools.SandboxScriptExecutionResultData
+import me.rerere.rikkahub.tools.SpeechServicesConfigResultData
+import me.rerere.rikkahub.tools.SpeechServicesTtsPlaybackTestResultData
+import me.rerere.rikkahub.tools.SpeechServicesUpdateResultData
+import me.rerere.rikkahub.tools.SpeechSttHttpConfigResultItem
+import me.rerere.rikkahub.tools.SpeechTtsHttpConfigResultItem
+import me.rerere.rikkahub.tools.SpeechTtsVitsPackageConfigResultItem
+import me.rerere.rikkahub.tools.StringResultData
+import me.rerere.rikkahub.tools.javascript.JsEngine
+import me.rerere.rikkahub.tools.javascript.JsExecutionTraceRecorder
+import me.rerere.rikkahub.tools.packTool.PackageManager
+import me.rerere.rikkahub.data.model.AITool
+import me.rerere.rikkahub.data.model.ApiProviderType
+import me.rerere.rikkahub.data.model.CharacterCard
+import me.rerere.rikkahub.data.model.CharacterCardChatModelBindingMode
+import me.rerere.rikkahub.data.model.CharacterCardMemoryProfileBindingMode
+import me.rerere.rikkahub.data.model.FunctionType
+import me.rerere.rikkahub.data.model.ModelConfigData
+import me.rerere.rikkahub.data.preferences.CharacterCardManager
+import me.rerere.rikkahub.data.preferences.EnvPreferences
+import me.rerere.rikkahub.data.model.ToolResult
+import me.rerere.rikkahub.data.model.getModelByIndex
+import me.rerere.rikkahub.data.model.getModelList
+import me.rerere.rikkahub.data.model.getValidModelIndex
+import me.rerere.rikkahub.data.preferences.FunctionalConfigManager
+import me.rerere.rikkahub.data.preferences.FunctionConfigMapping
+import me.rerere.rikkahub.data.preferences.ModelConfigManager
+import me.rerere.rikkahub.data.preferences.SpeechServiceProfilesPreferences
+import me.rerere.features.startup.screens.PluginLoadingStateRegistry
+import me.rerere.features.startup.screens.PluginStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json

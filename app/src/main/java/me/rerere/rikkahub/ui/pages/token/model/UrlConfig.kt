@@ -7,7 +7,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import me.rerere.R
-me.rerere.rikkahub.application.OperitApplication
+import me.rerere.rikkahub.application.OperitApplication
 import kotlinx.serialization.Serializable
 
 @Serializable

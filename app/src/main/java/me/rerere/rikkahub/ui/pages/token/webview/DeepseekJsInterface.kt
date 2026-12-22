@@ -1,6 +1,6 @@
 package me.rerere.rikkahub.ui.pages.token.webview
 
-android.util.Log
+import android.util.Log
 import android.webkit.JavascriptInterface
 
 /** JavaScript接口，用于从WebView中接收回调 */

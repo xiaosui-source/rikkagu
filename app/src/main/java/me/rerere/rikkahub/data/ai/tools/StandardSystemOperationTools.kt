@@ -17,22 +17,22 @@ import android.location.Location
 import android.location.LocationManager
 import androidx.core.app.NotificationCompat
 import me.rerere.BuildConfig
-android.util.Log
-me.rerere.rikkahub.tools.AppListData
-me.rerere.rikkahub.tools.AppOperationData
-me.rerere.rikkahub.tools.AppUsageTimeEntry
-me.rerere.rikkahub.tools.AppUsageTimeResultData
-me.rerere.rikkahub.tools.BluetoothBondedDevicesData
-me.rerere.rikkahub.tools.BluetoothDeviceData
-me.rerere.rikkahub.tools.BluetoothStateData
-me.rerere.rikkahub.tools.LocationData
-me.rerere.rikkahub.tools.NotificationData
-me.rerere.rikkahub.tools.StringResultData
-me.rerere.rikkahub.tools.SystemSettingData
-me.rerere.rikkahub.tools.defaultTool.websession.browser.WebSessionPermissionRequestCoordinator
-me.rerere.rikkahub.tools.system.AndroidShellExecutor
-me.rerere.rikkahub.data.model.AITool
-me.rerere.rikkahub.data.model.ToolResult
+import android.util.Log
+import me.rerere.rikkahub.tools.AppListData
+import me.rerere.rikkahub.tools.AppOperationData
+import me.rerere.rikkahub.tools.AppUsageTimeEntry
+import me.rerere.rikkahub.tools.AppUsageTimeResultData
+import me.rerere.rikkahub.tools.BluetoothBondedDevicesData
+import me.rerere.rikkahub.tools.BluetoothDeviceData
+import me.rerere.rikkahub.tools.BluetoothStateData
+import me.rerere.rikkahub.tools.LocationData
+import me.rerere.rikkahub.tools.NotificationData
+import me.rerere.rikkahub.tools.StringResultData
+import me.rerere.rikkahub.tools.SystemSettingData
+import me.rerere.rikkahub.tools.defaultTool.websession.browser.WebSessionPermissionRequestCoordinator
+import me.rerere.rikkahub.tools.system.AndroidShellExecutor
+import me.rerere.rikkahub.data.model.AITool
+import me.rerere.rikkahub.data.model.ToolResult
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -48,10 +48,10 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
-me.rerere.notification.OperitNotificationStore
+import me.rerere.notification.OperitNotificationStore
 import me.rerere.R
-me.rerere.AndroidUserPathUtils
-me.rerere.OperitPaths
+import me.rerere.AndroidUserPathUtils
+import me.rerere.OperitPaths
 
 /** 提供系统级操作的工具类 包括系统设置修改、应用安装和卸载等 这些操作需要用户明确授权 */
 open class StandardSystemOperationTools(private val context: Context) {

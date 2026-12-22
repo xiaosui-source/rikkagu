@@ -1,6 +1,6 @@
 package me.rerere.rikkahub.data.ai.mcp.plugins
 
-android.util.Log
+import android.util.Log
 import java.io.File
 import org.json.JSONObject
 

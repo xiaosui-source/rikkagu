@@ -6,7 +6,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-android.util.Log
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -66,14 +66,14 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import me.rerere.R
-me.rerere.rikkahub.tools.StringResultData
-me.rerere.rikkahub.tools.ToolExecutor
-me.rerere.rikkahub.tools.VisitWebResultData
-me.rerere.rikkahub.data.preferences.DisplayPreferencesManager
-me.rerere.rikkahub.data.model.AITool
-me.rerere.rikkahub.data.model.ToolResult
-me.rerere.rikkahub.data.model.ToolValidationResult
-me.rerere.OperitPaths
+import me.rerere.rikkahub.tools.StringResultData
+import me.rerere.rikkahub.tools.ToolExecutor
+import me.rerere.rikkahub.tools.VisitWebResultData
+import me.rerere.rikkahub.data.preferences.DisplayPreferencesManager
+import me.rerere.rikkahub.data.model.AITool
+import me.rerere.rikkahub.data.model.ToolResult
+import me.rerere.rikkahub.data.model.ToolValidationResult
+import me.rerere.OperitPaths
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap

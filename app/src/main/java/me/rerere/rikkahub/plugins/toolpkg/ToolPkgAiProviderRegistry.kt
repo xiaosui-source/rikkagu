@@ -1,7 +1,7 @@
 package me.rerere.rikkahub.plugins.toolpkg
 
-me.rerere.rikkahub.tools.packTool.PackageManager
-me.rerere.rikkahub.tools.packTool.ToolPkgContainerRuntime
+import me.rerere.rikkahub.tools.packTool.PackageManager
+import me.rerere.rikkahub.tools.packTool.ToolPkgContainerRuntime
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal object ToolPkgAiProviderRegistry {

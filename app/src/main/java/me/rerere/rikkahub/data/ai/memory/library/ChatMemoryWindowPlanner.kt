@@ -1,6 +1,6 @@
 package me.rerere.rikkahub.data.ai.memory.library
 
-me.rerere.rikkahub.data.model.ChatMessage
+import me.rerere.rikkahub.data.model.ChatMessage
 
 internal object ChatMemoryWindowPlanner {
 
