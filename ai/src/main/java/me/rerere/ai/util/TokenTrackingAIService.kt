@@ -35,8 +35,8 @@ class TokenTrackingAIService {
         for (msg in messages) {
             count += msg.parts.sumOf { part ->
                 when (part) {
-                    is me.rerere.ai.ui.UIMessagePart.Text -> me.rerere.ai.util.estimateTokenCount(part.text)
-                    is me.rerere.ai.ui.UIMessagePart.Tool -> me.rerere.ai.util.estimateTokenCount(part.toolName)
+                    is me.rerere.ai.ui.UIMessagePart.Text -> me.rerere.ai.provider.estimateTokenCount(part.text)
+                    is me.rerere.ai.ui.UIMessagePart.Tool -> me.rerere.ai.provider.estimateTokenCount(part.toolName)
                     else -> 0L
                 }
             }
