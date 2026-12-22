@@ -51,7 +51,11 @@ class RequestLoggingInterceptor : Interceptor {
             response = chain.proceed(request)
         } catch (e: Exception) {
             error = e.message
-            DiagnosticRecorder.record("network", classifyNetworkFailure(e))
+            DiagnosticRecorder.record(
+                "network",
+                classifyNetworkFailure(e),
+                durationMs = System.currentTimeMillis() - startTime,
+            )
             Logging.logRequest(
                 LogEntry.RequestLog(
                     tag = "HTTP",
