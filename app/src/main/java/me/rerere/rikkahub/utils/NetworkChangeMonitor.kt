@@ -113,6 +113,7 @@ object NetworkChangeMonitor {
                     val handle = network.networkHandle
                     val prev = lastDefaultHandle
                     if (handle != prev) {
+                        DiagnosticRecorder.record("network", "default_network_changed")
                         Log.i(TAG, "default network changed ($prev -> $handle), evicting OkHttp pools to force DNS re-resolution")
                         lastDefaultHandle = handle
                         evictAll()
@@ -126,6 +127,7 @@ object NetworkChangeMonitor {
                     // post-Termux-backgrounding case the monitor exists to fix).
                     if (lastDefaultHandle == network.networkHandle) {
                         lastDefaultHandle = null
+                        DiagnosticRecorder.record("network", "default_network_lost")
                     }
                 }
                 // Intentionally NO override of onCapabilitiesChanged. Capability ticks
@@ -140,6 +142,7 @@ object NetworkChangeMonitor {
                 started = true
                 Log.i(TAG, "registered default network callback for ${clients.size} OkHttp client(s)")
             } catch (t: Throwable) {
+                DiagnosticRecorder.record("network", "callback_registration_failed")
                 Log.w(TAG, "registerDefaultNetworkCallback failed", t)
             }
         }
