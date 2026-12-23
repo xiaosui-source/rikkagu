@@ -1,4 +1,6 @@
 pluginManagement {
+    includeBuild("build-logic")
+
     repositories {
         google()
         mavenCentral()
@@ -14,8 +16,6 @@ dependencyResolutionManagement {
         maven("https://jitpack.io")
     }
 }
-
-includeBuild("build-logic")
 
 rootProject.name = "lingxi"
 include(":app")
