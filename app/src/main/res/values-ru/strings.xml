@@ -998,4 +998,5 @@
   <string name="setting_model_page_ocr_model">Модель распознавания изображений</string>
   <string name="setting_model_page_ocr_model_desc">Модель для понимания содержимого изображений (объекты/сцена/люди/текст)</string>
   <string name="setting_model_page_ocr_prompt_vars">Переменные: Данные изображения: {images}</string>
+  <string name="chat_generation_provider_busy">Провайдер временно перегружен</string>
 </resources>
