@@ -41,7 +41,7 @@ import me.rerere.R
 import me.rerere.rikkahub.application.ActivityLifecycleManager
 import me.rerere.rikkahub.tools.StringResultData
 import me.rerere.rikkahub.tools.ToolExecutor
-me.rerere.rikkahub.tools.defaultTool.websession.browser.*import me.rerere.rikkahub.tools.defaultTool.websession.browser.*
+import me.rerere.rikkahub.tools.defaultTool.websession.browser.*
 import me.rerere.rikkahub.tools.defaultTool.websession.userscript.UserscriptInstallSourceType
 import me.rerere.rikkahub.tools.defaultTool.websession.userscript.runtime.WebSessionUserscriptManager
 import me.rerere.rikkahub.tools.defaultTool.websession.userscript.storage.UserscriptRepository
