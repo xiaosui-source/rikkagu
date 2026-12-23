@@ -2,7 +2,7 @@ package me.rerere.rikkahub.data.ai.mcp.plugins
 
 import android.content.Context
 import android.util.Log
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.rikkahub.tools.mcp.MCPManager
 import me.rerere.rikkahub.tools.mcp.McpRuntimeDescriptor
 import me.rerere.rikkahub.data.mcp.MCPLocalServer
