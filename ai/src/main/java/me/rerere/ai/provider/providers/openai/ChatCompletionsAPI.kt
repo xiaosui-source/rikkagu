@@ -57,6 +57,8 @@ import me.rerere.ai.util.encodeBase64
 import me.rerere.ai.util.json
 import me.rerere.ai.util.mergeCustomBody
 import me.rerere.ai.util.parseErrorDetail
+import me.rerere.ai.util.sseFailure
+import me.rerere.ai.util.toHttpException
 import me.rerere.ai.util.stringSafe
 import me.rerere.ai.util.toHeaders
 import me.rerere.common.http.await
@@ -113,7 +115,7 @@ class ChatCompletionsAPI(
             val errorMsg = "generateText: HTTP ${response.code} error response body: $errorBody"
             Log.e(TAG, errorMsg)
             Logging.log(TAG, errorMsg)
-            throw Exception("Failed to get response: ${response.code} $errorBody")
+            throw response.toHttpException(errorBody, "Failed to get response: ${response.code} $errorBody")
         }
 
         val bodyStr = response.body?.string() ?: ""
@@ -355,36 +357,22 @@ class ChatCompletionsAPI(
             }
 
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                var exception = t
-
                 t?.printStackTrace()
                 val failureMsg = "onFailure: ${t?.javaClass?.name} ${t?.message} / response=$response"
                 Log.e(TAG, failureMsg)
                 Logging.log(TAG, failureMsg)
 
                 val bodyRaw = response?.body?.stringSafe()
-                // 记录上游返回的原始响应体, 便于排查 400/500 等错误的具体原因
                 if (!bodyRaw.isNullOrBlank()) {
                     val bodyMsg = "onFailure: raw response body (HTTP ${response?.code}): $bodyRaw"
                     Log.e(TAG, bodyMsg)
                     Logging.log(TAG, bodyMsg)
                 }
-                try {
-                    if (!bodyRaw.isNullOrBlank()) {
-                        val bodyElement = Json.parseToJsonElement(bodyRaw)
-                        exception = bodyElement.parseErrorDetail()
-                        val detailMsg = "onFailure: parsed error detail: $exception"
-                        Log.e(TAG, detailMsg)
-                        Logging.log(TAG, detailMsg)
-                    }
-                } catch (e: Throwable) {
-                    val parseMsg = "onFailure: failed to parse error body: $bodyRaw"
-                    Log.w(TAG, parseMsg, e)
-                    Logging.log(TAG, parseMsg)
-                    exception = e
-                } finally {
-                    close(exception)
-                }
+                val exception = sseFailure(t, response, bodyRaw)
+                val detailMsg = "onFailure: parsed error detail: $exception"
+                Log.e(TAG, detailMsg)
+                Logging.log(TAG, detailMsg)
+                close(exception)
             }
 
             override fun onClosed(eventSource: EventSource) {
