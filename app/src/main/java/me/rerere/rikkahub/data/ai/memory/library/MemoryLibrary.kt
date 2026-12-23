@@ -3,7 +3,7 @@ package me.rerere.rikkahub.data.ai.memory.library
 import android.content.Context
 import android.util.Log
 import me.rerere.ChatMarkupRegex
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.chat.llmprovider.AIService
 import me.rerere.rikkahub.tools.AIToolHandler
 import me.rerere.rikkahub.data.model.Memory
