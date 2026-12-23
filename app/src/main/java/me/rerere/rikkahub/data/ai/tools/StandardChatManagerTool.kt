@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Build
 import android.os.IBinder
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.chat.ChatRuntimeHolder
 import me.rerere.chat.ChatRuntimeSlot
 import android.util.Log
