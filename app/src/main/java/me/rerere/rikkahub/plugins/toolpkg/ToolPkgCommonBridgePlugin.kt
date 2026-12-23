@@ -2,7 +2,7 @@ package me.rerere.rikkahub.plugins.toolpkg
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.rikkahub.chat.logMessageTiming
 import me.rerere.rikkahub.chat.messageTimingNow
 import me.rerere.rikkahub.chat.plugins.MessageProcessingController
