@@ -16,13 +16,16 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
+import java.io.IOException
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
@@ -48,6 +51,7 @@ import me.rerere.ai.registry.ModelRegistry
 import me.rerere.ai.ui.UIMessage
 import me.rerere.ai.ui.UIMessagePart
 import me.rerere.ai.ui.ToolApprovalState
+import me.rerere.ai.util.HttpException
 import me.rerere.ai.ui.handleMessageChunk
 import me.rerere.ai.ui.limitContext
 import me.rerere.rikkahub.data.ai.transformers.InputMessageTransformer
@@ -951,11 +955,25 @@ class GenerationHandler(
             )
             // 生成超时保护：单次流式生成超过 5 分钟强制终止，避免无限卡死
             withTimeoutOrNull(5 * 60 * 1000L) {
+                var emittedAnyChunk = false
                 providerImpl.streamText(
                     providerSetting = provider,
                     messages = internalMessages,
                     params = params
-                ).collect {
+                ).retryWhen { cause, attempt ->
+                    val retryNumber = attempt.toInt() + 1
+                    val waitMillis = providerRetryDelayMillis(cause, retryNumber)
+                    if (emittedAnyChunk || waitMillis == null) {
+                        false
+                    } else {
+                        val status = "模型服务暂时繁忙，" + retryNumber + "/3 次重试，等待约 " + (waitMillis / 1000) + " 秒"
+                        processingStatus.value = status
+                        Log.w(TAG, status + "：" + cause.message, cause)
+                        delay(waitMillis)
+                        true
+                    }
+                }.collect {
+                    emittedAnyChunk = true
                     messages = messages.handleMessageChunk(chunk = it, model = model)
                     it.usage?.let { usage ->
                         messages = messages.mapIndexed { index, message ->
@@ -981,11 +999,13 @@ class GenerationHandler(
                     stream = false
                 )
             )
-            val chunk = providerImpl.generateText(
-                providerSetting = provider,
-                messages = internalMessages,
-                params = params,
-            )
+            val chunk = withProviderRetry {
+                providerImpl.generateText(
+                    providerSetting = provider,
+                    messages = internalMessages,
+                    params = params,
+                )
+            }
             messages = messages.handleMessageChunk(chunk = chunk, model = model)
             chunk.usage?.let { usage ->
                 messages = messages.mapIndexed { index, message ->
@@ -1087,6 +1107,42 @@ class GenerationHandler(
  * 用于把 AI 流式输出的高频消息更新（可能每秒几十次）降频到 UI 友好的节奏，从源头
  * 消除打字机效果的抖动/掉帧，同时保证生成结束时 UI 一定能拿到完整的最终内容。
  */
+
+/**
+ * Aligns with upstream RikkaHub's network retry policy:
+ * retry transient IO failures and only OpenRouter's admission-control 429s.
+ * Do not retry other rate limits or a stream after it has emitted content.
+ */
+private fun providerRetryDelayMillis(error: Throwable, retry: Int): Long? {
+    if (error is CancellationException || retry !in 1..3) return null
+    if (error is HttpException &&
+        error.statusCode == 429 &&
+        error.limitSource == "openrouter_admission_control"
+    ) {
+        val retryAfter = error.retryAfter?.inWholeMilliseconds?.coerceAtMost(60_000L)
+        return retryAfter?.takeIf { it > 0L }
+            ?: longArrayOf(5_000L, 15_000L, 30_000L)[retry - 1]
+    }
+    if (error is IOException) {
+        return 1_000L shl (retry - 1)
+    }
+    return null
+}
+
+private suspend fun <T> withProviderRetry(block: suspend () -> T): T {
+    var retry = 0
+    while (true) {
+        try {
+            return block()
+        } catch (error: Throwable) {
+            val waitMillis = providerRetryDelayMillis(error, retry + 1) ?: throw error
+            retry++
+            Log.w(TAG, "Provider request failed, retrying in " + waitMillis + "ms (" + retry + "/3)", error)
+            delay(waitMillis)
+        }
+    }
+}
+
 private fun <T> Flow<T>.throttleLatest(periodMillis: Long): Flow<T> {
     val upstream = this
     return flow {
