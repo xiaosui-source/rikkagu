@@ -25,7 +25,7 @@ class ErrorParserTest {
         assertEquals(429, error.statusCode)
         assertEquals("openrouter_admission_control", error.limitSource)
         assertEquals(7.seconds, error.retryAfter)
-        assertEquals("Failed", error.message ?: "Failed")
+        assertEquals("Retry shortly.", error.message)
     }
 
     @Test
