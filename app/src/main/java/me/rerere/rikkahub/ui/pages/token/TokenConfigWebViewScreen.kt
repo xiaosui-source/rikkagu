@@ -4,6 +4,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -23,11 +24,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import me.rerere.rikkahub.data.ai.tools.WebViewConfig
+import me.rerere.rikkahub.ui.pages.token.webview.WebViewConfig
 import me.rerere.rikkahub.ui.pages.token.components.UrlConfigDialog
 import me.rerere.rikkahub.ui.pages.token.model.UrlConfig
 import me.rerere.rikkahub.ui.pages.token.preferences.UrlConfigManager
@@ -38,6 +41,7 @@ import me.rerere.rikkahub.ui.pages.token.preferences.UrlConfigManager
 fun TokenConfigWebViewScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
     val manager = remember(context) { UrlConfigManager(context) }
+    val scope = rememberCoroutineScope()
     val config by manager.urlConfigFlow.collectAsState(initial = UrlConfig())
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -73,7 +77,7 @@ fun TokenConfigWebViewScreen(onNavigateBack: () -> Unit) {
             currentConfig = config,
             onSave = { updated ->
                 showConfigDialog = false
-                kotlinx.coroutines.MainScope().launch {
+                scope.launch {
                     runCatching { manager.saveUrlConfig(updated) }
                         .onFailure { snackbarHostState.showSnackbar(it.message ?: "Unable to save URL configuration") }
                 }
@@ -112,7 +116,7 @@ fun TokenConfigWebViewScreen(onNavigateBack: () -> Unit) {
                     }
                 }
             }
-            if (isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxSize().weight(0f))
+            if (isLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             AndroidView(
                 factory = { webView },
                 modifier = Modifier.fillMaxSize()
