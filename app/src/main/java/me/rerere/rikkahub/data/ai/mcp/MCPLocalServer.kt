@@ -2,7 +2,7 @@ package me.rerere.rikkahub.data.ai.mcp
 
 import android.content.Context
 import android.content.SharedPreferences
-import me.rerere.R
+import me.rerere.rikkahub.R
 import android.util.Log
 import me.rerere.rikkahub.tools.AIToolHandler
 import me.rerere.rikkahub.tools.mcp.MCPManager
