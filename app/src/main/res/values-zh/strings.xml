@@ -1189,4 +1189,5 @@
   <string name="setting_model_page_ocr_model">图片识别模型</string>
   <string name="setting_model_page_ocr_model_desc">用于识别图片内容的模型（看懂物体/场景/人物/文字）</string>
   <string name="setting_model_page_ocr_prompt_vars">变量：图像数据：{images}</string>
+  <string name="chat_generation_provider_busy">提供商暂时繁忙</string>
 </resources>
