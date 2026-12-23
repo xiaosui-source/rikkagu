@@ -44,8 +44,6 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.core.ReasoningLevel
@@ -84,8 +82,6 @@ import me.rerere.rikkahub.data.ai.tools.createRegisterPollingTaskTool
 import me.rerere.rikkahub.data.ai.tools.createSkillTools
 import me.rerere.rikkahub.data.ai.tools.createWorkspaceTools
 import me.rerere.rikkahub.data.files.SkillManager
-import me.rerere.rikkahub.plugin.loader.PluginLoader
-import me.rerere.rikkahub.plugin.provider.PluginToolProvider
 import me.rerere.rikkahub.data.ai.transformers.Base64ImageToLocalFileTransformer
 import me.rerere.rikkahub.data.ai.transformers.DocumentAsPromptTransformer
 import me.rerere.rikkahub.data.ai.transformers.OcrTransformer
@@ -184,8 +180,6 @@ class ChatService(
     val mcpManager: McpManager,
     private val filesManager: FilesManager,
     private val skillManager: SkillManager,
-    private val pluginToolProvider: PluginToolProvider,
-    private val pluginLoader: PluginLoader,
     private val workspaceRepository: WorkspaceRepository,
     private val memoryBankService: MemoryBankService,
     private val folderRepository: FolderRepository,
@@ -458,37 +452,6 @@ class ChatService(
                     )
                     saveConversation(conversationId, newConversation)
                     assistant to processedContent
-                }
-
-                // 触发 message_sent 事件钩子
-                // 关键: 这里用 appScope.launch 提交独立协程, 而不是直接 await callEvent。
-                // 原因: callEvent 内部对订阅插件的 handler 在单线程 pluginDispatcher 上串行执行,
-                // supabase_memory 等插件会同步 fetch 网络请求 (最长 15s 超时)。若直接 await,
-                // 用户点发送后会卡在这里直到所有插件 handler 跑完才继续走 sendMessage 后续逻辑。
-                // 改为 fire-and-forget 提交到 AppScope (SupervisorJob) 上, 不挂在当前 sendMessage
-                // 的 job 下 —— 这样用户连续发消息触发 session.getJob()?.cancel() 取消上一条消息 job 时,
-                // 不会把这次插件同步也连累取消掉 (Supabase 记录保持完整)。
-                runCatching {
-                    val eventData = JsonObject(
-                        mapOf(
-                            "assistant_id" to JsonPrimitive(assistant.id.toString()),
-                            "conversation_id" to JsonPrimitive(conversationId.toString()),
-                            "message" to JsonPrimitive(processedContent.mapNotNull { part ->
-                                if (part is UIMessagePart.Text) part.text else null
-                            }.joinToString("\n")),
-                            "role" to JsonPrimitive("user"),
-                            "timestamp" to JsonPrimitive(System.currentTimeMillis())
-                        )
-                    )
-                    appScope.launch {
-                        try {
-                            pluginLoader.callEvent("message_sent", eventData)
-                        } catch (e: Exception) {
-                            Log.w(TAG, "Failed to trigger message_sent event", e)
-                        }
-                    }
-                }.onFailure { e ->
-                    Log.w(TAG, "Failed to trigger message_sent event", e)
                 }
 
                 // 保存用户消息到外置记忆库（fire-and-forget，不阻塞后续生成流程）
@@ -841,14 +804,11 @@ addAll(localTools.getTools(assistant.localTools, me.rerere.rikkahub.data.ai.tool
                             )
                         )
                     }
-                    // Plugin tools
-                    addAll(pluginToolProvider.getTools())
                     // 消息桥 (Message Bridge) - AI 间异步通讯
                     add(createReadPendingMessagesTool(context))
                     add(createSendMessageBridgeTool(context))
                     add(createRegisterPollingTaskTool(context))
                 },
-                pluginPromptInjections = pluginToolProvider.getPluginPromptInjections(),
                 conversationId = conversationId.toString(),
             ).onCompletion {
                 // 取消 Live Update 通知
@@ -1020,31 +980,6 @@ addAll(localTools.getTools(assistant.localTools, me.rerere.rikkahub.data.ai.tool
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to handle [JUMP] in normal chat", e)
-            }
-
-            // 触发 message_received 事件钩子
-            // 同 message_sent: 用 appScope.launch 提交独立协程, 不阻塞 handleMessageComplete
-            // 后续的标题生成/建议生成等流程, 也不随上一条消息的 job 取消而中断。
-            runCatching {
-                val lastAssistantMessage = finalConversation.currentMessages.lastOrNull { it.role == MessageRole.ASSISTANT }
-                val eventData = JsonObject(
-                    mapOf(
-                        "assistant_id" to JsonPrimitive(assistant.id.toString()),
-                        "conversation_id" to JsonPrimitive(conversationId.toString()),
-                        "message" to JsonPrimitive(lastAssistantMessage?.toText() ?: ""),
-                        "role" to JsonPrimitive("assistant"),
-                        "timestamp" to JsonPrimitive(System.currentTimeMillis())
-                    )
-                )
-                appScope.launch {
-                    try {
-                        pluginLoader.callEvent("message_received", eventData)
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Failed to trigger message_received event", e)
-                    }
-                }
-            }.onFailure { e ->
-                Log.w(TAG, "Failed to trigger message_received event", e)
             }
 
             launchWithConversationReference(conversationId) {

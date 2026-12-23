@@ -120,7 +120,7 @@ class GenerationHandler(
         processingStatus: MutableStateFlow<String?> = MutableStateFlow(null),
         conversationSystemPrompt: String? = null,
         workspaceCwd: String? = null,
-        pluginPromptInjections: List<String> = emptyList(),
+
         conversationId: String? = null,
     ): Flow<GenerationChunk> = flow {
         val provider = model.findProvider(settings.providers)
@@ -252,7 +252,7 @@ class GenerationHandler(
                     assistant = assistant,
                     settings = settings,
                     messages = messages,
-                    pluginPromptInjections = pluginPromptInjections,
+
                     onUpdateMessages = {
                         messages = it.transforms(
                             transformers = outputTransformers,
@@ -644,7 +644,7 @@ class GenerationHandler(
         assistant: Assistant,
         settings: Settings,
         messages: List<UIMessage>,
-        pluginPromptInjections: List<String> = emptyList(),
+
         onUpdateMessages: suspend (List<UIMessage>) -> Unit,
         transformers: List<MessageTransformer>,
         model: Model,
@@ -854,15 +854,6 @@ class GenerationHandler(
                     append(buildCodeBlockPrompt())
                 }
  
- 
-                // 插件提示词注入
-                if (pluginPromptInjections.isNotEmpty()) {
-                    pluginPromptInjections.forEach { injection ->
-                        appendLine()
-                        appendLine()
-                        append(injection)
-                    }
-                }
  
                 // 允许跳过回复
                 // 弱模型跳过复杂规则（理解不了）

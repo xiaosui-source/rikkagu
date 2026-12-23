@@ -17,14 +17,13 @@ import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.files.SkillManager
 import me.rerere.rikkahub.data.repository.MemoryRepository
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
-import me.rerere.rikkahub.plugin.provider.PluginToolProvider
 
 /**
  * Builds the full tool surface for an assistant: search + local + system + workspace + skill
- * + MCP + plugin tools. This is the single source of truth shared by [me.rerere.rikkahub.service.ChatService]
+ * + MCP. This is the single source of truth shared by [me.rerere.rikkahub.service.ChatService]
  * (interactive) and [me.rerere.rikkahub.workflow.execution.WorkflowEngine] (headless fire), so a
  * workflow action can reference any tool the assistant actually has registered - not just the
- * local-tool subset. Without this, workflow_create would reject system/MCP/plugin tool names as
+ * local-tool subset. Without this, workflow_create would reject system/MCP tool names as
  * "unknown_tool" and the engine couldn't execute them at fire time.
  *
  * Headless callers (workflow fire) pass an empty [recentMessages] list and a null/assistant-default
@@ -36,7 +35,6 @@ class ToolSurfaceBuilder(
     private val mcpManager: McpManager,
     private val filesManager: FilesManager,
     private val skillManager: SkillManager,
-    private val pluginToolProvider: PluginToolProvider,
     private val workspaceRepository: WorkspaceRepository,
     private val json: Json,
     private val memoryRepository: MemoryRepository,
@@ -133,6 +131,5 @@ class ToolSurfaceBuilder(
             )
         }
         
-        addAll(pluginToolProvider.getTools())
     }
 }
