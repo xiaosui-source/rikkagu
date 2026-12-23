@@ -9,9 +9,6 @@ package me.rerere.rikkahub.data.ai
 
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.Tool
-import me.rerere.rikkahub.core.tools.ToolExecutionManager
-import me.rerere.rikkahub.core.tools.ToolInvocation
 
 /**
  * 工具路由（增强版）。

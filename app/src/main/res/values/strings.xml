@@ -1188,4 +1188,23 @@
   <string name="setting_model_page_ocr_model">图片识别模型</string>
   <string name="setting_model_page_ocr_model_desc">用于识别图片内容的模型（看懂物体/场景/人物/文字）</string>
   <string name="setting_model_page_ocr_prompt_vars">变量：图像数据：{images}</string>
+
+    <!-- Token URL configuration -->
+    <string name="custom_url_config">自定义 URL 配置</string>
+    <string name="config_name_label">配置名称</string>
+    <string name="signin_url">登录 URL</string>
+    <string name="tab_config">导航标签配置</string>
+    <string name="tab_number">标签页 %1$d</string>
+    <string name="title_label">标签名称</string>
+    <string name="url_label">URL 地址</string>
+    <string name="url_tab_chat">聊天</string>
+    <string name="url_tab_projects">项目</string>
+    <string name="url_tab_artifacts">Artifacts</string>
+    <string name="url_tab_settings">设置</string>
+    <string name="url_tab_account">账户</string>
+    <string name="url_tab_history">历史记录</string>
+    <string name="url_tab_help">帮助</string>
+    <string name="url_tab_explore">探索</string>
+    <string name="url_tab_create">创建</string>
+
 </resources>

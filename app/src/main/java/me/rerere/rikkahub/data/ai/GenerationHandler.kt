@@ -59,8 +59,6 @@ import me.rerere.rikkahub.data.ai.transformers.visualTransforms
 import me.rerere.rikkahub.data.ai.tools.buildMemoryTools
 import me.rerere.rikkahub.data.ai.tools.buildWriteFilesTool
 import me.rerere.rikkahub.data.ai.tools.createSearchConversationsTool
-import me.rerere.rikkahub.core.tools.ToolExecutionManager
-import me.rerere.rikkahub.core.tools.ToolInvocation
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.service.MemoryBankService
 import me.rerere.rikkahub.data.datastore.findModelById
@@ -358,7 +356,6 @@ class GenerationHandler(
                     }
 
                     // 弱模型兜底：模型未返回 tool_calls，但用户消息明确需要工具时，
-                    // 客户端自动调用工具（使用 ToolExecutionManager 统一管理）
                     val lastUserMsg = messages.lastOrNull { it.role == MessageRole.USER }
                     val userText = lastUserMsg?.toText()?.trim() ?: ""
                     val alreadyHasTool = messages.any { m ->
@@ -383,22 +380,7 @@ class GenerationHandler(
                                     )
                                     emit(GenerationChunk.Messages(messages))
 
-                                    // 使用 ToolExecutionManager 执行工具
-                                    val invocation = me.rerere.rikkahub.core.tools.ToolInvocation(
-                                        tool = toolDef,
-                                        rawText = argsJson,
-                                    )
-                                    val result = me.rerere.rikkahub.core.tools.ToolExecutionManager.executeInvocation(invocation)
-                                    
-                                    val outputParts = if (result.success) {
-                                        listOf(UIMessagePart.Text(result.result))
-                                    } else {
-                                        listOf(UIMessagePart.Text(
-                                            json.encodeToString(buildJsonObject {
-                                                put("error", JsonPrimitive(result.error ?: "Unknown error"))
-                                            })
-                                        ))
-                                    }
+                                    val outputParts = toolDef.execute(json.parseToJsonElement(argsJson))
                                     val executed = toolPart.copy(output = outputParts)
 
                                     val updatedLast = messages.last()
@@ -516,7 +498,6 @@ class GenerationHandler(
             }
  
             // Handle tools (execute approved tools, handle denied tools)
-            // 使用 Operit 风格的 ToolExecutionManager 统一处理工具执行
             val executedTools = arrayListOf<UIMessagePart.Tool>()
             
             // 根据 CLI 模式决定是否过滤工具
@@ -560,32 +541,13 @@ class GenerationHandler(
                     }
 
                     else -> {
-                        // Auto or Approved - execute the tool via ToolExecutionManager
                         runCatching {
                             val toolDef = toolsInternal.find { toolDef -> toolDef.name == tool.toolName }
                                 ?: error("Tool ${tool.toolName} not found in ${toolsInternal.map { it.name }}")
                             Log.i(TAG, "generateText: executing tool ${toolDef.name}")
                             coroutineContext.ensureActive()
                             
-                            // 使用 ToolExecutionManager 执行工具
-                            val invocation = me.rerere.rikkahub.core.tools.ToolInvocation(
-                                tool = toolDef,
-                                rawText = tool.input.ifBlank { "{}" },
-                            )
-                            val result = me.rerere.rikkahub.core.tools.ToolExecutionManager.executeInvocation(invocation)
-                            
-                            coroutineContext.ensureActive()
-                            
-                            // 将 ToolResult 转换为 UIMessagePart
-                            val outputParts = if (result.success) {
-                                listOf(UIMessagePart.Text(result.result))
-                            } else {
-                                listOf(UIMessagePart.Text(
-                                    json.encodeToString(buildJsonObject {
-                                        put("error", JsonPrimitive(result.error ?: "Unknown error"))
-                                    })
-                                ))
-                            }
+                            val outputParts = toolDef.execute(json.parseToJsonElement(tool.input.ifBlank { "{}" }))
                             executedTools += tool.copy(output = outputParts)
                         }.onFailure {
                             Log.e(TAG, "Tool execution failed", it)

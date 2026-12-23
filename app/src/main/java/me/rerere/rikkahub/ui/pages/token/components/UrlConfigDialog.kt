@@ -152,7 +152,7 @@ fun UrlConfigDialog(
                     onSave(newConfig)
                 }
             ) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(R.string.assistant_page_save))
             }
         },
         dismissButton = {

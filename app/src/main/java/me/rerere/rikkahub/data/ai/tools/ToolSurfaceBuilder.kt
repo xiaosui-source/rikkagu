@@ -46,9 +46,6 @@ class ToolSurfaceBuilder(
         recentMessages: List<UIMessage> = emptyList(),
         workspaceCwd: String? = null,
     ): List<Tool> = buildList {
-        // 注册工具到 ToolExecutionManager（Operit 风格统一管理）
-        val toolHandler = me.rerere.rikkahub.core.tools.AIToolHandler.getInstance(context)
-        
         // Memory tools - mirror GenerationHandler: only when the assistant has memory enabled.
         if (assistant.enableMemory) {
             val memoryAssistantId = if (assistant.useGlobalMemory) {
@@ -67,15 +64,13 @@ class ToolSurfaceBuilder(
         if (settings.enableWebSearch) {
             addAll(createSearchTools(settings))
         }
-        // 计算器（参考 Operit calculator）：精确数学计算，避免幻觉
+        // Calculator: deterministic math through the native Tool API
         val calculatorTool = createCalculatorTool()
         add(calculatorTool)
-        toolHandler.registerTool(calculatorTool)
         
-        // 条件判断（参考 Operit condition）：确定性逻辑分支
+        // Condition evaluation: deterministic branching through the native Tool API
         val conditionTool = createConditionTool()
         add(conditionTool)
-        toolHandler.registerTool(conditionTool)
         
         // 调试器（参考 Operit debugger）：设备/进程/logcat 诊断
         addAll(createDebuggerTools(context))
