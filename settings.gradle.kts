@@ -1,4 +1,7 @@
 pluginManagement {
+    // Register convention plugins before project plugin resolution (same as upstream RikkaHub).
+    includeBuild("build-logic")
+
     repositories {
         google()
         mavenCentral()
@@ -14,8 +17,6 @@ dependencyResolutionManagement {
         maven("https://jitpack.io")
     }
 }
-
-includeBuild("build-logic")
 
 rootProject.name = "lingxi"
 include(":app")

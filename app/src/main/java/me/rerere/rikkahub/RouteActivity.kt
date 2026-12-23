@@ -167,7 +167,6 @@ import me.rerere.rikkahub.ui.pages.setting.SettingThemePage
 import me.rerere.rikkahub.ui.pages.setting.SecuritySettingPage
 import me.rerere.rikkahub.ui.pages.setting.SettingWeixinBotPage
 import me.rerere.rikkahub.ui.pages.setting.SettingGomokuPage
-import me.rerere.rikkahub.plugin.webview.PluginWebViewPage
 import me.rerere.rikkahub.ui.pages.memory.MemoryBankPage
 import me.rerere.rikkahub.ui.components.ui.EmojiPickerPage
 import me.rerere.rikkahub.ui.pages.share.handler.ShareHandlerPage
@@ -718,67 +717,6 @@ entry<Screen.Extensions> {
                                 me.rerere.rikkahub.workflow.ui.WorkflowDetailScreen(key.id)
                             }
 
-                            entry<Screen.SettingPlugins> {
-                                val nav = LocalNavController.current
-                                me.rerere.rikkahub.plugin.ui.PluginManagePage(
-                                    onNavigateToFolder = { folderId ->
-                                        nav.navigate(Screen.PluginFolder(folderId))
-                                    },
-                                    onNavigateToDetail = { pluginId ->
-                                        nav.navigate(Screen.PluginDetail(pluginId))
-                                    }
-                                )
-                            }
-
-                            entry<Screen.PluginFolder> { key ->
-                                val nav = LocalNavController.current
-                                me.rerere.rikkahub.plugin.ui.PluginFolderPage(
-                                    folderId = key.folderId,
-                                    onNavigateBack = { backStack.removeLastOrNull() },
-                                    onNavigateToDetail = { pluginId ->
-                                        nav.navigate(Screen.PluginDetail(pluginId))
-                                    }
-                                )
-                            }
-
-                            entry<Screen.PluginDetail> { key ->
-                                val nav = LocalNavController.current
-                                me.rerere.rikkahub.plugin.ui.PluginDetailPage(
-                                    pluginId = key.pluginId,
-                                    onNavigateBack = { backStack.removeLastOrNull() },
-                                    onNavigateToCustomPage = { customPage ->
-                                        when (customPage) {
-                                            "memory_bank" -> nav.navigate(Screen.MemoryBank)
-                                        }
-                                    },
-                                    onNavigateToWebView = { pluginId, entryPath ->
-                                        nav.navigate(Screen.PluginWebView(pluginId, entryPath))
-                                    },
-                                    onNavigateToDeclarativeUI = { pluginId ->
-                                        nav.navigate(Screen.PluginDeclarativeUI(pluginId))
-                                    }
-                                )
-                            }
-
-                            entry<Screen.PluginDeclarativeUI> { key ->
-                                val pluginManager = koinInject<me.rerere.rikkahub.plugin.manager.PluginManager>()
-                                me.rerere.rikkahub.plugin.ui.PluginUIDeclarativePage(
-                                    pluginId = key.pluginId,
-                                    pluginManager = pluginManager,
-                                    onNavigateBack = { backStack.removeLastOrNull() }
-                                )
-                            }
-
-                            entry<Screen.PluginWebView> { key ->
-                                val pluginManager = koinInject<me.rerere.rikkahub.plugin.manager.PluginManager>()
-                                PluginWebViewPage(
-                                    pluginId = key.pluginId,
-                                    htmlEntryPath = key.entryPath,
-                                    pluginManager = pluginManager,
-                                    onNavigateBack = { backStack.removeLastOrNull() }
-                                )
-                            }
-
                             entry<Screen.MemoryBank> {
                                 MemoryBankPage(
                                     onBack = { backStack.removeLastOrNull() }
@@ -1096,25 +1034,10 @@ sealed interface Screen : NavKey {
     data object Health : Screen
 
     @Serializable
-    data object SettingPlugins : Screen
-
-    @Serializable
     data object Workflows : Screen
 
     @Serializable
     data class WorkflowDetail(val id: String) : Screen
-
-    @Serializable
-    data class PluginDetail(val pluginId: String) : Screen
-
-    @Serializable
-    data class PluginFolder(val folderId: String) : Screen
-
-    @Serializable
-    data class PluginWebView(val pluginId: String, val entryPath: String) : Screen
-
-    @Serializable
-    data class PluginDeclarativeUI(val pluginId: String) : Screen
 
     @Serializable
     data object MemoryBank : Screen

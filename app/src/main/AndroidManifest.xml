@@ -210,26 +210,6 @@
       </intent-filter>
     </receiver>
 
-    <!-- Daily Cron Receiver (handles daily_cron alarm and boot completed) -->
-    <receiver
-      android:name=".data.service.DailySummaryReceiver"
-      android:exported="true">
-      <intent-filter>
-        <action android:name="me.rerere.lingxi.DAILY_CRON" />
-        <action android:name="android.intent.action.BOOT_COMPLETED" />
-      </intent-filter>
-    </receiver>
-
-    <!-- Daily Cron Trigger Service -->
-    <service
-      android:name=".data.service.DailySummaryTriggerService"
-      android:exported="false"
-      android:foregroundServiceType="specialUse">
-      <property
-        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="daily cron execution for plugin hooks" />
-    </service>
-
     <!-- Workflow: boot-completed trigger receiver -->
     <receiver
       android:name=".workflow.trigger.WorkflowBootReceiver"
@@ -262,7 +242,7 @@
 
     <!-- Pomodoro Timer Service -->
     <service
-      android:name=".plugin.webview.PomodoroTimerService"
+      android:name=".data.service.PomodoroTimerService"
       android:exported="false"
       android:foregroundServiceType="specialUse">
       <property
@@ -272,7 +252,7 @@
 
     <!-- Music Player Service -->
     <service
-      android:name=".plugin.webview.MusicPlayerService"
+      android:name=".data.service.MusicPlayerService"
       android:exported="false"
       android:foregroundServiceType="specialUse">
       <property

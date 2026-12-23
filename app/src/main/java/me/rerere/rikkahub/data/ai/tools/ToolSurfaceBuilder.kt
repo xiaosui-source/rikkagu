@@ -17,14 +17,13 @@ import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.data.files.SkillManager
 import me.rerere.rikkahub.data.repository.MemoryRepository
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
-import me.rerere.rikkahub.plugin.provider.PluginToolProvider
 
 /**
  * Builds the full tool surface for an assistant: search + local + system + workspace + skill
- * + MCP + plugin tools. This is the single source of truth shared by [me.rerere.rikkahub.service.ChatService]
+ * + MCP. This is the single source of truth shared by [me.rerere.rikkahub.service.ChatService]
  * (interactive) and [me.rerere.rikkahub.workflow.execution.WorkflowEngine] (headless fire), so a
  * workflow action can reference any tool the assistant actually has registered - not just the
- * local-tool subset. Without this, workflow_create would reject system/MCP/plugin tool names as
+ * local-tool subset. Without this, workflow_create would reject system/MCP tool names as
  * "unknown_tool" and the engine couldn't execute them at fire time.
  *
  * Headless callers (workflow fire) pass an empty [recentMessages] list and a null/assistant-default
@@ -36,7 +35,6 @@ class ToolSurfaceBuilder(
     private val mcpManager: McpManager,
     private val filesManager: FilesManager,
     private val skillManager: SkillManager,
-    private val pluginToolProvider: PluginToolProvider,
     private val workspaceRepository: WorkspaceRepository,
     private val json: Json,
     private val memoryRepository: MemoryRepository,
@@ -48,9 +46,6 @@ class ToolSurfaceBuilder(
         recentMessages: List<UIMessage> = emptyList(),
         workspaceCwd: String? = null,
     ): List<Tool> = buildList {
-        // 注册工具到 ToolExecutionManager（Operit 风格统一管理）
-        val toolHandler = me.rerere.rikkahub.core.tools.AIToolHandler.getInstance(context)
-        
         // Memory tools - mirror GenerationHandler: only when the assistant has memory enabled.
         if (assistant.enableMemory) {
             val memoryAssistantId = if (assistant.useGlobalMemory) {
@@ -69,15 +64,13 @@ class ToolSurfaceBuilder(
         if (settings.enableWebSearch) {
             addAll(createSearchTools(settings))
         }
-        // 计算器（参考 Operit calculator）：精确数学计算，避免幻觉
+        // Calculator: deterministic math through the native Tool API
         val calculatorTool = createCalculatorTool()
         add(calculatorTool)
-        toolHandler.registerTool(calculatorTool)
         
-        // 条件判断（参考 Operit condition）：确定性逻辑分支
+        // Condition evaluation: deterministic branching through the native Tool API
         val conditionTool = createConditionTool()
         add(conditionTool)
-        toolHandler.registerTool(conditionTool)
         
         // 调试器（参考 Operit debugger）：设备/进程/logcat 诊断
         addAll(createDebuggerTools(context))
@@ -125,7 +118,7 @@ class ToolSurfaceBuilder(
                     name = ToolNaming.buildMcpToolName(serverId, tool.name),
                     description = tool.description ?: "",
                     parameters = { tool.inputSchema },
-                    needsApproval = tool.needsApproval,
+                    needsApproval = { tool.needsApproval },
                     execute = {
                         mcpManager.callTool(serverId, tool.name, it.jsonObject)
                     },
@@ -133,6 +126,5 @@ class ToolSurfaceBuilder(
             )
         }
         
-        addAll(pluginToolProvider.getTools())
     }
 }
