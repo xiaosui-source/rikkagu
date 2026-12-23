@@ -16,7 +16,7 @@ import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
 import androidx.core.app.NotificationCompat
-import me.rerere.BuildConfig
+import me.rerere.rikkahub.BuildConfig
 import android.util.Log
 import me.rerere.rikkahub.tools.AppListData
 import me.rerere.rikkahub.tools.AppOperationData
@@ -49,7 +49,7 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
 import me.rerere.notification.OperitNotificationStore
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.AndroidUserPathUtils
 import me.rerere.OperitPaths
 
