@@ -3,7 +3,7 @@ package me.rerere.rikkahub.plugins.toolpkg
 import me.rerere.rikkahub.tools.packTool.PackageManager
 import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_CHAT_INPUT
 import me.rerere.rikkahub.tools.packTool.ToolPkgContainerRuntime
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.features.chat.components.style.input.common.ChatInputEvents
 import me.rerere.features.chat.components.style.input.common.ChatInputHook
 import me.rerere.features.chat.components.style.input.common.ChatInputHookContext
