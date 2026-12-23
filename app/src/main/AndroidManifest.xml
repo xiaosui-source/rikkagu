@@ -242,7 +242,7 @@
 
     <!-- Pomodoro Timer Service -->
     <service
-      android:name=".plugin.webview.PomodoroTimerService"
+      android:name=".data.service.PomodoroTimerService"
       android:exported="false"
       android:foregroundServiceType="specialUse">
       <property
@@ -252,7 +252,7 @@
 
     <!-- Music Player Service -->
     <service
-      android:name=".plugin.webview.MusicPlayerService"
+      android:name=".data.service.MusicPlayerService"
       android:exported="false"
       android:foregroundServiceType="specialUse">
       <property

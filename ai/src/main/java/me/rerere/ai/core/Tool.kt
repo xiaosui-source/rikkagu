@@ -20,9 +20,22 @@ data class Tool(
     val description: String,
     val parameters: () -> InputSchema? = { null },
     val systemPrompt: (model: Model, messages: List<UIMessage>) -> String = { _, _ -> "" },
-    val needsApproval: Boolean = false,
+    val needsApproval: (JsonElement) -> Boolean = { false },
     val execute: suspend (JsonElement) -> List<UIMessagePart>
-)
+) {
+    /**
+     * Source compatibility for existing built-in tools while the tool surface migrates
+     * to argument-aware approval policies used by the upstream agent runtime.
+     */
+    constructor(
+        name: String,
+        description: String,
+        parameters: () -> InputSchema? = { null },
+        systemPrompt: (model: Model, messages: List<UIMessage>) -> String = { _, _ -> "" },
+        needsApproval: Boolean,
+        execute: suspend (JsonElement) -> List<UIMessagePart>,
+    ) : this(name, description, parameters, systemPrompt, { needsApproval }, execute)
+}
 
 @Serializable
 sealed class InputSchema {

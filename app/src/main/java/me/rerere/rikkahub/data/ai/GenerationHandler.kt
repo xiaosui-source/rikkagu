@@ -456,7 +456,7 @@ class GenerationHandler(
                         settings.autoApproveAllTools -> tool
 
                         // Tool needs approval (or global force confirm) and state is Auto -> set to Pending
-                        (settings.forceConfirmToolCalls || toolDef?.needsApproval == true) && tool.approvalState is ToolApprovalState.Auto -> {
+                        (settings.forceConfirmToolCalls || toolDef?.needsApproval?.invoke(tool.inputAsJson()) == true) && tool.approvalState is ToolApprovalState.Auto -> {
                             hasPendingApproval = true
                             tool.copy(approvalState = ToolApprovalState.Pending)
                         }
