@@ -1,7 +1,7 @@
 package me.rerere.rikkahub.data.ai.tools
 
 import android.content.Context
-import me.rerere.R
+import me.rerere.rikkahub.R
 import android.util.Log
 import me.rerere.rikkahub.tools.*
 import me.rerere.rikkahub.data.model.AITool
