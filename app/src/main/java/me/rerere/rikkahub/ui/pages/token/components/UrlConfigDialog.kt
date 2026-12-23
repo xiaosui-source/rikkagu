@@ -23,9 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.rerere.R
-import me.rerere.features.token.model.TabConfig
-import me.rerere.features.token.model.UrlConfig
+import me.rerere.rikkahub.R
+import me.rerere.rikkahub.ui.pages.token.model.TabConfig
+import me.rerere.rikkahub.ui.pages.token.model.UrlConfig
 
 @Composable
 fun UrlConfigDialog(
