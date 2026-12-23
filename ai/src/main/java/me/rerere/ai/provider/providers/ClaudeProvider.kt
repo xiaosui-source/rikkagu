@@ -51,6 +51,8 @@ import me.rerere.ai.util.encodeBase64
 import me.rerere.ai.util.json
 import me.rerere.ai.util.mergeCustomBody
 import me.rerere.ai.util.parseErrorDetail
+import me.rerere.ai.util.sseFailure
+import me.rerere.ai.util.toHttpException
 import me.rerere.ai.util.stringSafe
 import me.rerere.ai.util.toHeaders
 import me.rerere.common.http.await
@@ -131,7 +133,8 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
 
         val response = client.newCall(request).await()
         if (!response.isSuccessful) {
-            throw Exception("Failed to get response: ${response.code} ${response.body?.string()}")
+            val errorBody = response.body?.string()
+            throw response.toHttpException(errorBody, "Failed to get response: ${response.code} ${errorBody.orEmpty()}")
         }
 
         val bodyStr = response.body?.string() ?: ""
@@ -236,24 +239,16 @@ class ClaudeProvider(private val client: OkHttpClient, context: Context? = null)
             }
 
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
-                var exception = t
-
                 t?.printStackTrace()
                 Log.e(TAG, "onFailure: ${t?.javaClass?.name} ${t?.message} / $response")
 
                 val bodyRaw = response?.body?.stringSafe()
-                try {
-                    if (!bodyRaw.isNullOrBlank()) {
-                        val bodyElement = Json.parseToJsonElement(bodyRaw)
-                        Log.i(TAG, "Error response: $bodyElement")
-                        exception = bodyElement.parseErrorDetail()
-                    }
-                } catch (e: Throwable) {
-                    Log.w(TAG, "onFailure: failed to parse from $bodyRaw")
-                    e.printStackTrace()
-                } finally {
-                    close(exception)
+                if (!bodyRaw.isNullOrBlank()) {
+                    Log.i(TAG, "Error response: $bodyRaw")
                 }
+                val exception = sseFailure(t, response, bodyRaw)
+                Log.i(TAG, "onFailure: $exception")
+                close(exception)
             }
 
             override fun onClosed(eventSource: EventSource) {
