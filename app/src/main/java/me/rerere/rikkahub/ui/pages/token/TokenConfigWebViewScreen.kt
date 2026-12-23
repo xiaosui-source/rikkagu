@@ -132,7 +132,7 @@ fun TokenConfigWebViewScreen(onNavigateBack: () -> Unit) {
                     runCatching { urlConfigManager.saveUrlConfig(updated) }
                         .onSuccess { showConfigDialog = false }
                         .onFailure {
-                            snackbarHostState.showSnackbar(it.message ?: context.getString(R.string.save_failed))
+                            snackbarHostState.showSnackbar(it.message ?: "Unable to save URL configuration")
                         }
                 }
             },
