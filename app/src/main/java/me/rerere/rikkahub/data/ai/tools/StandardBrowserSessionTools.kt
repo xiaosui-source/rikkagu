@@ -37,7 +37,7 @@ import android.webkit.SslErrorHandler
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.rikkahub.application.ActivityLifecycleManager
 import me.rerere.rikkahub.tools.StringResultData
 import me.rerere.rikkahub.tools.ToolExecutor
