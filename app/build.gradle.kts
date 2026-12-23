@@ -205,6 +205,8 @@ dependencies {
     implementation(libs.auth0.jwt)
     implementation(libs.cron.utils)
     implementation(libs.jsch)
+    implementation(libs.apache.sshd.core)
+    implementation(libs.apache.sshd.sftp)
 
     // ===== SQLite (FTS 分词扩展, libsimple) =====
     implementation(libs.sqlite.android)
