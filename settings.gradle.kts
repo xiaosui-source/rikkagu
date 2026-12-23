@@ -1,4 +1,5 @@
 pluginManagement {
+    // Register convention plugins before project plugin resolution (same as upstream RikkaHub).
     includeBuild("build-logic")
 
     repositories {
