@@ -630,7 +630,7 @@ fun createBrowserTools(context: Context): List<Tool> {
                 listOf(UIMessagePart.Text(buildJsonObject { put("handled", action); put("success", true) }.toString()))
             }
         ),
-    }
+    )
 }
 
 private fun createWebView(context: Context): WebView {
@@ -716,7 +716,7 @@ class MultiTabBrowserManager(private val context: Context) {
  * 单个浏览器标签页
  */
 class BrowserTab(internal val context: Context, val tabId: String) {
-    internal val webView = WebView(context)
+    internal val webView = WebView(context).apply {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         webViewClient = object : WebViewClient() {
