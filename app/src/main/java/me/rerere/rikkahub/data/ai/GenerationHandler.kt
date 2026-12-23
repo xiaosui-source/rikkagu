@@ -1114,7 +1114,7 @@ class GenerationHandler(
  * retry transient IO failures and only OpenRouter's admission-control 429s.
  * Do not retry other rate limits or a stream after it has emitted content.
  */
-private fun providerRetryDelayMillis(error: Throwable, retry: Int): Long? {
+internal fun providerRetryDelayMillis(error: Throwable, retry: Int): Long? {
     if (error is CancellationException || retry !in 1..3) return null
     if (error is HttpException &&
         error.statusCode == 429 &&
