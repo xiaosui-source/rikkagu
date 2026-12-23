@@ -1,8 +1,8 @@
 package me.rerere.rikkahub.plugins
 
-import me.rerere.toolbox.ToolboxPlugin
-import me.rerere.toolpkg.ToolPkgCommonBridgePlugin
-import me.rerere.workflow.WorkflowLifecyclePlugin
+import me.rerere.rikkahub.plugins.toolbox.ToolboxPlugin
+import me.rerere.rikkahub.plugins.toolpkg.ToolPkgCommonBridgePlugin
+import me.rerere.rikkahub.plugins.workflow.WorkflowLifecyclePlugin
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ConcurrentHashMap
 
