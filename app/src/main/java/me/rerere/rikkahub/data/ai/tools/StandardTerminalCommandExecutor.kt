@@ -3,7 +3,7 @@ package me.rerere.rikkahub.data.ai.tools
 import android.content.Context
 import me.rerere.R
 import android.util.Log
-me.rerere.rikkahub.tools.*import me.rerere.rikkahub.tools.*
+import me.rerere.rikkahub.tools.*
 import me.rerere.rikkahub.data.model.AITool
 import me.rerere.rikkahub.data.model.ToolResult
 import me.rerere.rikkahub.tools.system.Terminal
