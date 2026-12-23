@@ -1,5 +1,12 @@
 package me.rerere.rikkahub.ui.pages.token.model
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.ui.graphics.vector.ImageVector
+import me.rerere.rikkahub.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -20,16 +27,18 @@ data class UrlConfig(
     )
 )
 
+// 导航目标数据类
 data class NavDestination(
-    val title: String,
-    val url: String,
-    val icon: String
+    val title: String, 
+    val url: String, 
+    val icon: ImageVector
 )
 
-fun getIconForIndex(index: Int): String = when (index) {
-    0 -> "🔑"
-    1 -> "📊"
-    2 -> "💳"
-    3 -> "👤"
-    else -> "🔑"
-}
+// 获取导航目标的图标
+fun getIconForIndex(index: Int): ImageVector = when (index) {
+    0 -> Icons.Default.Key
+    1 -> Icons.Default.Dashboard
+    2 -> Icons.Default.CreditCard
+    3 -> Icons.Default.Person
+    else -> Icons.Default.Key
+} 
