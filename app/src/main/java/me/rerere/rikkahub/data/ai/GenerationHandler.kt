@@ -33,6 +33,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import me.rerere.rikkahub.R
 import me.rerere.ai.core.MessageRole
 import me.rerere.ai.core.ReasoningLevel
 import me.rerere.ai.core.Tool
@@ -966,7 +967,7 @@ class GenerationHandler(
                     if (emittedAnyChunk || waitMillis == null) {
                         false
                     } else {
-                        val status = "模型服务暂时繁忙，" + retryNumber + "/3 次重试，等待约 " + (waitMillis / 1000) + " 秒"
+                        val status = context.getString(R.string.chat_generation_provider_busy) + " · " + retryNumber + "/3 · " + (waitMillis / 1000) + "s"
                         processingStatus.value = status
                         Log.w(TAG, status + "：" + cause.message, cause)
                         delay(waitMillis)
