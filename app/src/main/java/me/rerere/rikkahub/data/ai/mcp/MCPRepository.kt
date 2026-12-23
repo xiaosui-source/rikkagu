@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
-import me.rerere.R
+import me.rerere.rikkahub.R
 import me.rerere.chat.EnhancedAIService
 import android.util.Log
 import me.rerere.rikkahub.tools.AIToolHandler
