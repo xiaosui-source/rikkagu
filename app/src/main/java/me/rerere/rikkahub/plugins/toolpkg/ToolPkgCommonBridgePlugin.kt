@@ -17,7 +17,7 @@ import me.rerere.rikkahub.tools.packTool.ToolPkgContainerRuntime
 import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_INPUT_MENU_TOGGLE
 import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_MESSAGE_PROCESSING
 import me.rerere.rikkahub.tools.packTool.TOOLPKG_EVENT_XML_RENDER
-import me.rerere.OperitPlugin
+import me.rerere.rikkahub.plugins.OperitPlugin
 import me.rerere.common.markdown.XmlRenderPlugin
 import me.rerere.common.markdown.XmlRenderPluginRegistry
 import me.rerere.common.markdown.XmlRenderResult
